@@ -1,0 +1,1306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0D10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HYROX 531">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>HYROX 531</title>
+<style>
+:root{
+  --bg:#0B0D10; --card:#14181F; --card2:#1B212B; --line:#252D3A;
+  --txt:#EDF1F6; --dim:#8B97A9; --accent:#FF5A1F; --accent2:#FF8C42;
+  --green:#3DDC84; --blue:#4DA3FF; --amber:#FFC93C;
+  --r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt)}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
+  font-size:16px;line-height:1.45;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom));
+  overscroll-behavior-y:none;
+}
+#app{max-width:600px;margin:0 auto;padding:0 16px}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.02em}
+button{font-family:inherit;font-size:16px;border:0;background:none;color:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--txt);background:var(--card2);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* top bar */
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.03em;font-size:19px}
+.dot{width:9px;height:9px;border-radius:3px;background:var(--accent);box-shadow:0 0 14px rgba(255,90,31,.7)}
+.pill{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:6px 11px;border-radius:99px;background:var(--card2);border:1px solid var(--line);color:var(--dim)}
+.pill.on{color:var(--green);border-color:rgba(61,220,132,.35);background:rgba(61,220,132,.1)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card.flat{background:transparent;border-style:dashed}
+.card-t{font-size:11.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dim{color:var(--dim)}
+.sm{font-size:13px}
+.xs{font-size:11.5px}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* hero */
+.hero{background:linear-gradient(160deg,#1A2029 0%,#12161C 60%);border:1px solid var(--line);
+  border-radius:20px;padding:20px;margin-bottom:12px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;
+  background:radial-gradient(circle,rgba(255,90,31,.22),transparent 70%)}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.1em;
+  padding:4px 9px;border-radius:6px;background:rgba(255,90,31,.14);color:var(--accent2);margin-bottom:9px}
+.hero h1{font-size:25px;line-height:1.15}
+.hero .sub{color:var(--dim);font-size:13.5px;margin-top:5px}
+.meta{display:flex;gap:16px;margin-top:14px}
+.meta div{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.meta b{display:block;font-size:19px;color:var(--txt);letter-spacing:-.02em;margin-top:2px;text-transform:none}
+
+/* set rows */
+.set{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:11px;
+  padding:11px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+.set .n{width:26px;height:26px;border-radius:8px;background:var(--card2);display:grid;place-items:center;
+  font-size:12px;font-weight:800;color:var(--dim)}
+.set .w{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.set .w span{font-size:12px;font-weight:600;color:var(--dim);margin-left:3px}
+.set .x{font-size:13px;color:var(--dim);margin-left:9px}
+.set.done .n{background:rgba(61,220,132,.16);color:var(--green)}
+.set.done .w{color:var(--green)}
+.set.amrap .n{background:rgba(255,90,31,.16);color:var(--accent2)}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;
+  flex:0 0 auto;background:var(--card2)}
+.chk.on{background:var(--green);border-color:var(--green);color:#06240F;font-weight:900}
+.chk.mini{width:24px;height:24px;border-width:1.5px;font-size:12px}
+
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .txt{flex:1;min-width:0}
+.item .nm{font-weight:600;font-size:15px;line-height:1.3}
+.item .ld{font-size:12.5px;color:var(--dim);margin-top:2px}
+.item.done .nm{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(139,151,169,.5)}
+
+label.f{display:block;margin-bottom:12px}
+label.f span{display:block;font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--dim);margin-bottom:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+.btn{display:block;width:100%;padding:15px;border-radius:13px;background:var(--accent);color:#fff;
+  font-weight:800;font-size:16px;letter-spacing:.01em;text-align:center}
+.btn:active{transform:scale(.985)}
+.btn.ghost{background:var(--card2);border:1px solid var(--line);color:var(--txt)}
+.btn.dark{background:#20262F;color:var(--txt)}
+.btn.green{background:var(--green);color:#06240F}
+.btn:disabled{opacity:.45}
+.btn-sm{padding:10px 14px;border-radius:10px;font-size:14px;font-weight:700;background:var(--card2);border:1px solid var(--line)}
+
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(11,13,16,.92);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line);
+  padding:8px 0 calc(8px + env(safe-area-inset-bottom))}
+.navin{display:flex;max-width:600px;margin:0 auto}
+.navin button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;
+  color:var(--dim);font-size:10.5px;font-weight:700;letter-spacing:.02em}
+.navin button.on{color:var(--accent2)}
+.navin .ico{font-size:19px;line-height:1}
+
+/* timer */
+#timer{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:49;
+  display:none;padding:0 12px 8px}
+#timer.on{display:block}
+.tin{max-width:600px;margin:0 auto;background:var(--accent);border-radius:14px;padding:11px 14px;
+  display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+.tin .t{font-size:22px;font-weight:900;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
+.tin .l{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.75)}
+.tin button{color:#fff;font-weight:800;font-size:13px;padding:8px 12px;border-radius:9px;
+  background:rgba(255,255,255,.18)}
+
+.bar{height:6px;border-radius:99px;background:var(--card2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:99px}
+
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);
+  font-weight:800;padding:0 6px 8px 0}
+td{padding:9px 6px 9px 0;border-top:1px solid var(--line);vertical-align:middle}
+td:last-child,th:last-child{text-align:right;padding-right:0}
+
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{padding:8px 14px;border-radius:99px;background:var(--card2);border:1px solid var(--line);
+  font-size:13px;font-weight:700;color:var(--dim);white-space:nowrap;flex:0 0 auto}
+.chip.on{background:var(--txt);color:#0B0D10;border-color:var(--txt)}
+
+.banner{padding:11px 14px;border-radius:12px;font-size:13px;font-weight:600;margin-bottom:12px;
+  background:rgba(255,201,60,.12);border:1px solid rgba(255,201,60,.3);color:#FFD873}
+.banner.g{background:rgba(61,220,132,.1);border-color:rgba(61,220,132,.28);color:#8AF0B5}
+
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px}
+.wk button{border-radius:11px;background:var(--card);border:1px solid var(--line);padding:9px 2px;
+  display:flex;flex-direction:column;align-items:center;gap:4px}
+.wk button.on{border-color:var(--accent);background:rgba(255,90,31,.1)}
+.wk .d{font-size:9.5px;font-weight:800;color:var(--dim);letter-spacing:.05em}
+.wk .m{width:100%;height:22px;display:grid;place-items:center;font-size:12px;color:var(--dim)}
+.wk button.rest{opacity:.4}
+.wk .pip{width:6px;height:6px;border-radius:99px;background:var(--line)}
+.wk .pip.done{background:var(--green)}
+
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.link{color:var(--accent2);font-weight:700;font-size:14px}
+.spacer{height:10px}
+#toast{position:fixed;left:50%;transform:translateX(-50%) translateY(-14px);bottom:calc(175px + env(safe-area-inset-bottom));z-index:99;
+  background:#fff;color:#0B0D10;font-weight:800;font-size:14px;padding:11px 18px;border-radius:99px;
+  opacity:0;transition:.25s;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="timer"><div class="tin">
+  <div><div class="l" id="tlabel">REST</div><div class="t mono" id="tclock">0:00</div></div>
+  <div style="display:flex;gap:6px">
+    <button onclick="Timer.add(30)">+30</button>
+    <button onclick="Timer.skip()">SKIP</button>
+  </div>
+</div></div>
+<nav><div class="navin" id="nav"></div></nav>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============================ DATA ============================ */
+const KEY = "hyrox531.v2";
+
+const LIFTS = {
+  squat:    {name:"Back Squat",     short:"SQT", cls:"lower", inc:5},
+  bench:    {name:"Bench Press",    short:"BEN", cls:"upper", inc:2.5},
+  deadlift: {name:"Deadlift",       short:"DL",  cls:"lower", inc:5},
+  press:    {name:"Overhead Press", short:"OHP", cls:"upper", inc:2.5}
+};
+
+// Wendler 5/3/1 waves: [pct, reps]
+const WAVES = {
+  1:{sets:[[.65,5],[.75,5],[.85,5]], amrap:true,  label:"5 / 5 / 5+"},
+  2:{sets:[[.70,3],[.80,3],[.90,3]], amrap:true,  label:"3 / 3 / 3+"},
+  3:{sets:[[.75,5],[.85,3],[.95,1]], amrap:true,  label:"5 / 3 / 1+"},
+  4:{sets:[[.40,5],[.50,5],[.60,5]], amrap:false, label:"DELOAD"}
+};
+const WARM = [[.40,5],[.50,5],[.60,3]];
+
+// HYROX Men's Open official loads
+const RACE = [
+  {n:"SkiErg",           d:"1,000 m",  l:"bodyweight"},
+  {n:"Sled Push",        d:"50 m",     l:"152 kg"},
+  {n:"Sled Pull",        d:"50 m",     l:"103 kg"},
+  {n:"Burpee Broad Jumps",d:"80 m",    l:"bodyweight"},
+  {n:"Row",              d:"1,000 m",  l:"bodyweight"},
+  {n:"Farmers Carry",    d:"200 m",    l:"2 × 24 kg"},
+  {n:"Sandbag Lunges",   d:"100 m",    l:"20 kg"},
+  {n:"Wall Balls",       d:"100 reps", l:"6 kg · 3.0 m"}
+];
+
+const BENCHMARKS = [
+  "1 km run","5 km run","SkiErg 1000 m","Row 1000 m","Sled Push 50 m",
+  "Sled Pull 50 m","Farmers Carry 200 m","Sandbag Lunges 100 m",
+  "Wall Balls 100","Full simulation","Other"
+];
+
+/* ---------- weekly programming ---------- */
+const DAYS = [
+  { key:"mon", d:"Mon", title:"Squat + Sled Push", tag:"LOWER STRENGTH", lift:"squat", est:75,
+    sub:"Heavy legs first, then race-load sled work",
+    blocks:[
+      { t:"Sled Push", note:"Race load is 152 kg over 50 m in four 12.5 m lengths. Build the weight, never the drama — if a rep stalls, drop 10 kg next week.",
+        items:[
+          {n:"Sled Push 25 m", s:"5 sets", l:"build to 152 kg", rest:"90s"},
+          {n:"Push-up plank hold", s:"2 × 45s", l:"BW"}
+        ]},
+      { t:"Assistance", items:[
+          {n:"DB Split Squat", s:"3 × 8 / leg", l:"2 × 20 kg", rest:"75s"},
+          {n:"Hanging Knee Raise", s:"3 × 10", l:"BW", rest:"60s"},
+          {n:"Calf Raise", s:"3 × 15", l:"loaded", rest:"45s"}
+        ]}
+    ]},
+
+  { key:"tue", d:"Tue", title:"Engine", tag:"AEROBIC + ERG", est:50,
+    sub:"Erg intervals, then easy running — no hero pace",
+    blocks:{
+      base:[
+        { t:"Erg Ladder", note:"Hold a pace you could repeat 8 times. Rounds should feel boring.",
+          items:[
+            {n:"SkiErg 500 m", s:"4 rounds", l:"2:05–2:15 /500", rest:"90s"},
+            {n:"Row 500 m", s:"4 rounds", l:"1:55–2:05 /500", rest:"90s"}
+          ]},
+        { t:"Aerobic Finish", items:[
+            {n:"Easy run", s:"20–25 min", l:"Zone 2 · nasal breathing", rest:"—"}
+          ]}
+      ],
+      build:[
+        { t:"Race-Pace Erg", note:"This is the pace you will hold at the event. Practise being calm.",
+          items:[
+            {n:"SkiErg 1000 m", s:"2 rounds", l:"race pace", rest:"3 min"},
+            {n:"Row 1000 m", s:"2 rounds", l:"race pace", rest:"3 min"}
+          ]},
+        { t:"Compromised Run", items:[
+            {n:"Run", s:"6 × 400 m", l:"5k pace", rest:"45s walk"},
+            {n:"Easy run", s:"10 min", l:"flush", rest:"—"}
+          ]}
+      ],
+      peak:[
+        { t:"Race Rehearsal A", note:"Full station load, full distance. No shortcuts in peak phase.",
+          items:[
+            {n:"SkiErg 1000 m", s:"1", l:"all out, record", rest:"2 min"},
+            {n:"Row 1000 m", s:"1", l:"all out, record", rest:"2 min"}
+          ]},
+        { t:"Run Pacing", items:[
+            {n:"Run", s:"8 × 1 km", l:"goal race pace", rest:"75s"}
+          ]}
+      ]
+    }},
+
+  { key:"wed", d:"Wed", title:"Bench + Upper", tag:"UPPER STRENGTH", lift:"bench", est:65,
+    sub:"Push strength plus the pulling that keeps shoulders healthy",
+    blocks:[
+      { t:"Assistance", items:[
+          {n:"DB Overhead Press", s:"3 × 10", l:"RPE 7", rest:"75s"},
+          {n:"Chest-Supported Row", s:"4 × 10", l:"RPE 7", rest:"75s"},
+          {n:"Chin-up", s:"3 × max", l:"BW or assisted", rest:"90s"},
+          {n:"Face Pull", s:"2 × 15", l:"light", rest:"45s"}
+        ]},
+      { t:"Optional Aerobic", note:"Only if legs feel fresh. Skip it without guilt.",
+        items:[
+          {n:"Bike / row", s:"20 min", l:"easy", rest:"—"}
+        ]}
+    ]},
+
+  { key:"thu", d:"Thu", title:"Deadlift + Carry", tag:"POSTERIOR + GRIP", lift:"deadlift", est:70,
+    sub:"Hinge strength, then the two stations that punish weak grips",
+    blocks:[
+      { t:"Carry & Pull", note:"Farmers carry is 200 m at 2 × 24 kg — the killer is grip, not legs. Sled pull: rope over the shoulder, walk backwards.",
+        items:[
+          {n:"Farmers Carry 40 m", s:"4 rounds", l:"2 × 24 kg → 2 × 32 kg", rest:"90s"},
+          {n:"Sled Pull 25 m", s:"4 rounds", l:"103 kg", rest:"90s"}
+        ]},
+      { t:"Assistance", items:[
+          {n:"Back Extension", s:"3 × 12", l:"BW+", rest:"60s"},
+          {n:"Dead Hang", s:"3 × 30s", l:"BW", rest:"60s"}
+        ]}
+    ]},
+
+  { key:"fri", d:"Fri", title:"Press + Wall Balls", tag:"MIXED MODAL", lift:"press", est:60,
+    sub:"Vertical pressing, then the station that decides your last kilometre",
+    blocks:[
+      { t:"Wall Balls", note:"100 reps at 6 kg to a 3 m target. Target: unbroken 30s by Build phase, full set sub-4:30 by race day.",
+        items:[
+          {n:"Wall Balls 20", s:"5 rounds", l:"6 kg / 3 m", rest:"60s"},
+          {n:"Sandbag Lunges 20 m", s:"4 rounds", l:"20 kg", rest:"60s"},
+          {n:"Burpee Broad Jumps 20 m", s:"4 rounds", l:"BW", rest:"75s"}
+        ]},
+      { t:"Core", items:[
+          {n:"Plank", s:"3 × 60s", l:"BW", rest:"45s"}
+        ]}
+    ]},
+
+  { key:"sat", d:"Sat", title:"Long Session", tag:"SPECIFIC ENDURANCE", est:90,
+    sub:"The session that actually moves your race time",
+    blocks:{
+      base:[
+        { t:"Long Aerobic", note:"Conversational the whole way. This builds the engine you will spend in months.",
+          items:[
+            {n:"Steady run", s:"60–70 min", l:"Zone 2", rest:"—"},
+            {n:"Station touch", s:"2 rounds", l:"500 m ski + 20 wall balls", rest:"as needed"}
+          ]}
+      ],
+      build:[
+        { t:"Half Simulation", note:"Four rounds at race pace. Record every split — this is your data, not a workout to survive.",
+          items:[
+            {n:"Round 1", s:"1 km run + Ski 1000 m", l:"race pace"},
+            {n:"Round 2", s:"1 km run + Sled Push 50 m", l:"152 kg"},
+            {n:"Round 3", s:"1 km run + Farmers Carry 200 m", l:"2 × 24 kg"},
+            {n:"Round 4", s:"1 km run + Wall Balls 100", l:"6 kg / 3 m"}
+          ]},
+        { t:"Cool Down", items:[{n:"Easy walk / bike", s:"10 min", l:"—"}]}
+      ],
+      peak:[
+        { t:"Full Simulation", note:"All 8 rounds, full loads. Alternate weeks: simulation, then a lighter 60-min Z2 run. Do not simulate inside 10 days of the race.",
+          items:[
+            {n:"1 km run + Ski 1000 m", s:"R1", l:"race"},
+            {n:"1 km run + Sled Push 50 m", s:"R2", l:"152 kg"},
+            {n:"1 km run + Sled Pull 50 m", s:"R3", l:"103 kg"},
+            {n:"1 km run + Burpee Broad Jumps 80 m", s:"R4", l:"BW"},
+            {n:"1 km run + Row 1000 m", s:"R5", l:"race"},
+            {n:"1 km run + Farmers Carry 200 m", s:"R6", l:"2 × 24 kg"},
+            {n:"1 km run + Sandbag Lunges 100 m", s:"R7", l:"20 kg"},
+            {n:"1 km run + Wall Balls 100", s:"R8", l:"6 kg / 3 m"}
+          ]}
+      ]
+    }},
+
+  { key:"sun", d:"Sun", title:"Rest", tag:"RECOVERY", est:0, rest:true,
+    sub:"Full day off. Walk, stretch, eat, sleep.",
+    blocks:[
+      { t:"Optional", items:[
+          {n:"Mobility flow", s:"15 min", l:"—"},
+          {n:"Easy walk", s:"20–30 min", l:"—"}
+        ]}
+    ]}
+];
+
+const PHASES = [
+  {id:"base",  name:"Base",  range:"Cycles 1–2", note:"Build the aerobic floor and learn every station."},
+  {id:"build", name:"Build", range:"Cycles 3–4", note:"Race-pace work, half simulations, heavier carries."},
+  {id:"peak",  name:"Peak",  range:"Cycle 5+",   note:"Full simulations and sharpening. Race month."}
+];
+
+/* ============================ STATE ============================ */
+function blank(){
+  return {
+    v:2, setup:false, units:"kg", division:"men-open", name:"",
+    raceDate:null, targetTime:null,
+    oneRMs:{squat:0,bench:0,deadlift:0,press:0},
+    tms:{squat:0,bench:0,deadlift:0,press:0},
+    cycle:1, week:1, cycleStart:null,
+    logs:{}, tmHistory:[], benchmarks:[],
+    settings:{round:2.5, rest:150},
+    view:"today", selDay:null, chartLift:"squat"
+  };
+}
+let S = blank();
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){ const p = JSON.parse(raw); S = Object.assign(blank(), p);
+      S.settings = Object.assign(blank().settings, p.settings||{});
+      S.tms = Object.assign(blank().tms, p.tms||{});
+      S.oneRMs = Object.assign(blank().oneRMs, p.oneRMs||{});
+    }
+  }catch(e){ console.warn("load failed", e); }
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ console.warn(e); } }
+
+/* ============================ HELPERS ============================ */
+const DAY_MS = 86400000;
+function iso(d){ d = d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function todayKey(){ const i = (new Date().getDay()+6)%7; return DAYS[i].key; }
+function dayIndex(k){ return DAYS.findIndex(d=>d.key===k); }
+function roundTo(w, inc){ inc = inc||S.settings.round; if(!w) return 0; return Math.round(w/inc)*inc; }
+function fmtW(w){ return (Math.round(w*10)/10).toString().replace(/\.0$/,""); }
+function phase(){ return S.cycle<=2 ? "base" : (S.cycle<=4 ? "build" : "peak"); }
+function phaseInfo(){ return PHASES.find(p=>p.id===phase()); }
+function blocksFor(day){ return Array.isArray(day.blocks) ? day.blocks : (day.blocks[phase()] || day.blocks.base); }
+function weekOfCycleLabel(w){ return w===4 ? "Deload" : ["Week 1 · 5s","Week 2 · 3s","Week 3 · 5/3/1"][w-1]; }
+function isDeload(){ return S.week===4; }
+
+function daysToRace(){
+  if(!S.raceDate) return null;
+  const a = new Date(S.raceDate+"T00:00:00"), b = new Date(); b.setHours(0,0,0,0);
+  return Math.round((a-b)/DAY_MS);
+}
+function mainSets(lift){
+  const tm = S.tms[lift] || 0;
+  const w = WAVES[S.week];
+  const last = w.sets[w.sets.length-1][0];
+  return w.sets.map(([p,r])=>({
+    pct: Math.round(p*100),
+    w: roundTo(tm*p),
+    reps: r,
+    amrap: w.amrap && p===last
+  }));
+}
+function warmSets(lift){
+  const tm = S.tms[lift] || 0;
+  return WARM.map(([p,r])=>({pct:Math.round(p*100), w:roundTo(tm*p), reps:r}));
+}
+function e1rm(w,r){ if(!w||!r) return 0; return Math.round(w*(1+r/30)); }
+function logId(dayKey, date){ return (date||iso())+"|"+dayKey; }
+function getLog(dayKey, date){
+  const id = logId(dayKey, date);
+  if(!S.logs[id]) S.logs[id] = {main:{}, extra:{}, done:false, note:"", ts:Date.now()};
+  return S.logs[id];
+}
+function logFor(dayKey){
+  let best = null;
+  const now = Date.now();
+  Object.keys(S.logs).forEach(id=>{
+    const parts = id.split("|"); if(parts[1] !== dayKey) return;
+    const t = new Date(parts[0]+"T00:00:00").getTime();
+    if(isNaN(t) || now - t > 8*DAY_MS) return;
+    if(!best || id > best.id) best = {id, date:parts[0], log:S.logs[id]};
+  });
+  if(!best) return null;
+  const l = best.log;
+  const touched = l && (l.done || Object.keys(l.main||{}).length || Object.keys(l.extra||{}).length || l.note);
+  return touched ? best : null;
+}
+function hasLog(dayKey){
+  return !!logFor(dayKey);
+}
+function pct(v,total){ return total? Math.max(0,Math.min(100,(v/total)*100)) : 0; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function mmss(sec){ sec=Math.max(0,Math.round(sec)); return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"); }
+function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1400); }
+
+/* ============================ REST TIMER ============================ */
+const Timer = {
+  left:0, total:0, id:null,
+  start(sec,label){
+    this.total=sec; this.left=sec; this.label=label||"REST";
+    document.getElementById("tlabel").textContent=this.label;
+    document.getElementById("timer").classList.add("on");
+    clearInterval(this.id);
+    this.tick();
+    this.id=setInterval(()=>{ this.left--; if(this.left<=0){ this.done(); } else this.tick(); },1000);
+  },
+  tick(){
+    document.getElementById("tclock").textContent=mmss(this.left);
+  },
+  done(){
+    clearInterval(this.id); this.id=null;
+    document.getElementById("timer").classList.remove("on");
+    beep(); if(navigator.vibrate) navigator.vibrate([120,60,120]);
+    toast("Rest over — next set");
+  },
+  add(s){ this.left+=s; this.tick(); },
+  skip(){ clearInterval(this.id); this.id=null; document.getElementById("timer").classList.remove("on"); }
+};
+function beep(){
+  try{
+    const C = window.AudioContext||window.webkitAudioContext; if(!C) return;
+    const c = beep.ctx || (beep.ctx = new C());
+    [0,0.18].forEach((t,i)=>{
+      const o=c.createOscillator(), g=c.createGain();
+      o.connect(g); g.connect(c.destination); o.type="sine"; o.frequency.value = i? 880:660;
+      g.gain.setValueAtTime(.0001,c.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(.25,c.currentTime+t+.02);
+      g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+t+.16);
+      o.start(c.currentTime+t); o.stop(c.currentTime+t+.18);
+    });
+  }catch(e){}
+}
+
+/* ============================ NAV ============================ */
+const NAV = [
+  {id:"today", ico:"◉", label:"Today"},
+  {id:"week", ico:"▤", label:"Week"},
+  {id:"progress", ico:"◈", label:"Progress"},
+  {id:"race", ico:"⛳", label:"Race"},
+  {id:"more", ico:"⚙", label:"Setup"}
+];
+function renderNav(){
+  document.getElementById("nav").innerHTML = NAV.map(n=>
+    `<button class="${S.view===n.id?'on':''}" data-nav="${n.id}">
+       <span class="ico">${n.ico}</span>${n.label}
+     </button>`).join("");
+}
+
+/* ============================ ROUTER ============================ */
+function render(){
+  if(!S.setup){ renderSetup(); renderNav(); return; }
+  const v = S.view;
+  if(v==="today") renderToday();
+  else if(v==="week") renderWeek();
+  else if(v==="progress") renderProgress();
+  else if(v==="race") renderRace();
+  else renderMore();
+  renderNav();
+  window.scrollTo(0,0);
+}
+
+/* ============================ SETUP ============================ */
+function renderSetup(){
+  document.getElementById("app").innerHTML = `
+  <div class="top"><div class="brand"><span class="dot"></span>HYROX 531</div></div>
+  <div class="hero">
+    <span class="tag">SETUP · 2 MIN</span>
+    <h1>Build the plan around you</h1>
+    <div class="sub">Enter your current best lifts. The app takes 90% as your Training Max and handles every percentage from here.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Your lifts — heaviest clean set</div>
+    <p class="sm dim" style="margin:0 0 14px">Estimate is fine — an honest 5-rep best is better than a flattering single. You can edit these any time in Setup.</p>
+    <div class="grid2">
+      ${Object.keys(LIFTS).map(k=>`
+        <label class="f"><span>${LIFTS[k].name} 1RM</span>
+          <input type="number" inputmode="decimal" step="2.5" placeholder="0" id="orm-${k}" value="${S.oneRMs[k]||""}">
+        </label>`).join("")}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Race date <span class="dim" style="text-transform:none;letter-spacing:0">(optional)</span></div>
+    <p class="sm dim" style="margin:0 0 12px">Not booked yet? Leave it blank — the program rolls forward in 4-week cycles and you can add a date later.</p>
+    <input type="date" id="racedate" value="${S.raceDate||""}">
+  </div>
+
+  <button class="btn" id="finish-setup">Start Training</button>
+  <div class="spacer"></div>
+  <p class="xs dim" style="text-align:center">Your data stays on this phone. Nothing is uploaded.</p>
+  `;
+
+  document.getElementById("finish-setup").onclick = ()=>{
+    const orm = {};
+    Object.keys(LIFTS).forEach(k=>{ orm[k] = parseFloat(document.getElementById("orm-"+k).value)||0; });
+    if(Object.values(orm).every(v=>v<=0)){ toast("Enter at least one lift"); return; }
+    S.oneRMs = orm;
+    Object.keys(orm).forEach(k=>{ S.tms[k] = roundTo(orm[k]*0.9); });
+    S.raceDate = document.getElementById("racedate").value || null;
+    S.cycleStart = iso(); S.setup = true; S.view = "today";
+    save(); render();
+  };
+}
+
+/* ============================ TODAY ============================ */
+function renderToday(){
+  const selKey = S.selDay || todayKey();
+  const day = DAYS[dayIndex(selKey)] || DAYS[0];
+  const isToday = selKey === todayKey();
+  const log = getLog(selKey);
+  const ph = phaseInfo();
+
+  let html = `
+  <div class="top">
+    <div class="brand"><span class="dot"></span>HYROX 531</div>
+    <div class="pill ${isDeload()?'':'on'}">C${S.cycle} · W${S.week}${isDeload()?' · DELOAD':''}</div>
+  </div>
+  ${dayStrip(selKey)}
+  `;
+
+  if(isDeload()) html += `<div class="banner">Deload week — main lifts at 40/50/60%, conditioning cut to ~50%. Recovery is the adaptation.</div>`;
+
+  const raceD = daysToRace();
+  if(raceD!==null && raceD>=0 && raceD<=70) html += `<div class="banner g">Race in ${raceD} day${raceD===1?'':'s'} — ${ph.name} phase.</div>`;
+
+  html += `
+  <div class="hero">
+    <span class="tag">${esc(day.tag)}</span>
+    <h1>${esc(day.title)}</h1>
+    <div class="sub">${esc(day.sub)}</div>
+    <div class="meta">
+      <div>Phase<b>${ph.name}</b></div>
+      <div>Focus<b>${day.rest?'Off':'~'+day.est+' min'}</b></div>
+      <div>Sets<b>${countSets(day)===null?'—':countSets(day)}</b></div>
+    </div>
+  </div>`;
+
+  // main lift
+  if(day.lift){
+    html += mainLiftCard(day.lift, log);
+  }
+
+  // blocks
+  const blocks = blocksFor(day);
+  blocks.forEach((b, bi)=>{
+    const items = isDeload() ? b.items.map(it=>({...it, s:shrink(it.s)})) : b.items;
+    html += `<div class="card">
+      <div class="card-t">${esc(b.t)}</div>
+      ${b.note ? `<p class="sm dim" style="margin:-4px 0 10px">${esc(b.note)}</p>` : ""}
+      ${items.map((it, ii)=>{
+        const k = "b"+bi+"i"+ii;
+        const on = !!(log.extra && log.extra[k]);
+        return `<div class="item ${on?'done':''}">
+          <button class="chk mini ${on?'on':''}" data-extra="${k}">${on?'✓':''}</button>
+          <div class="txt">
+            <div class="nm">${esc(it.n)}</div>
+            <div class="ld mono">${esc(it.s||"")}${it.l?'  ·  '+esc(it.l):''}${it.rest&&it.rest!=="—"?'  ·  rest '+esc(it.rest):''}</div>
+          </div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  });
+
+  // note
+  html += `<div class="card">
+    <div class="card-t">Session note</div>
+    <textarea id="note" rows="2" placeholder="How did it feel? Any pain, any PRs?">${esc(log.note||"")}</textarea>
+  </div>`;
+
+  html += `<button class="btn ${log.done?'green':''}" id="finish">
+    ${log.done ? "✓ Session Complete — tap to reopen" : "Finish Session"}
+  </button>
+  <div class="spacer"></div>
+  <p class="xs dim" style="text-align:center">C${S.cycle} · ${weekOfCycleLabel(S.week)} · ${phaseInfo().name} phase</p>
+  <div class="spacer"></div>`;
+
+  document.getElementById("app").innerHTML = html;
+  bindToday(day, log);
+}
+
+function shrink(s){
+  // deload trims set/round counts only ("5 sets", "4 rounds", "5 × 20") — never durations
+  if(!s) return s;
+  const t = String(s);
+  const m = t.match(/^(\d+)\s*(×|x|sets?|rounds?)\b(.*)$/i);
+  if(!m) return t;
+  const n = parseInt(m[1],10);
+  if(n<=1) return t;
+  return Math.max(1, Math.round(n*0.55)) + " " + m[2] + m[3];
+}
+
+function countSets(day){
+  if(day.rest) return null;
+  let n = day.lift ? 3 : 0;
+  blocksFor(day).forEach(b=>{ b.items.forEach(it=>{
+    const m = String(it.s||"").match(/^(\d+)/); n += m? parseInt(m[1],10) : 1;
+  });});
+  return n;
+}
+
+function dayStrip(selKey){
+  return `<div class="wk">${DAYS.map(d=>{
+    const done = hasLog(d.key);
+    return `<button class="${d.key===selKey?'on':''} ${d.rest?'rest':''}" data-day="${d.key}">
+      <span class="d">${d.d}</span>
+      <span class="m">${d.rest?'·':(d.lift?LIFTS[d.lift].short:'E')}</span>
+      <span class="pip ${done?'done':''}"></span>
+    </button>`;
+  }).join("")}</div>`;
+}
+
+function mainLiftCard(lift, log){
+  const L = LIFTS[lift];
+  const tm = S.tms[lift]||0;
+  if(!tm){
+    return `<div class="card">
+      <div class="card-t">Main Lift</div>
+      <div style="font-size:18px;font-weight:800;margin-bottom:6px">${esc(L.name)}</div>
+      <p class="sm dim" style="margin:0 0 12px">No training max set for this lift yet.</p>
+      <div class="btn ghost" data-nav="more" style="text-align:center">Set your training max →</div>
+    </div>`;
+  }
+  const sets = mainSets(lift);
+  const wave = WAVES[S.week];
+  const ls = log.main || {};
+
+  return `<div class="card">
+    <div class="row" style="margin-bottom:12px">
+      <div>
+        <div class="card-t" style="margin-bottom:3px">Main Lift</div>
+        <div style="font-size:18px;font-weight:800;letter-spacing:-.02em">${esc(L.name)}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="xs dim" style="font-weight:700;letter-spacing:.06em">TRAINING MAX</div>
+        <div class="mono" style="font-size:19px;font-weight:800">${fmtW(tm)}<span class="xs dim"> kg</span></div>
+      </div>
+    </div>
+
+    <div class="row sm dim" style="margin-bottom:4px">
+      <span>${wave.label}</span><span>${sets.map(s=>s.pct+"%").join(" / ")}</span>
+    </div>
+
+    ${sets.map((s,i)=>{
+      const k = "s"+i;
+      const done = !!ls[k];
+      return `<div class="set ${done?'done':''} ${s.amrap?'amrap':''}">
+        <div class="n">${i+1}</div>
+        <div>
+          <div class="w">${fmtW(s.w)}<span>kg</span><span class="x">× ${s.reps}${s.amrap?'+':''}</span></div>
+          <div class="xs dim mono">${s.pct}% of TM${s.amrap?' · max reps':''}</div>
+        </div>
+        <button class="chk ${done?'on':''}" data-set="${k}">${done?'✓':''}</button>
+      </div>`;
+    }).join("")}
+
+    <div class="row" style="margin-top:12px;gap:8px">
+      <input type="number" inputmode="numeric" placeholder="Reps on last set" id="amrap-reps" value="${ls.reps||""}" style="flex:1">
+      <button class="btn-sm" id="log-amrap">Log AMRAP</button>
+    </div>
+    <div class="xs dim" style="margin-top:8px" id="e1rm-out">${ls.reps? "Estimated 1RM from that set: <b style='color:var(--txt)'>"+e1rm(sets[sets.length-1].w, ls.reps)+" kg</b>" : "Enter reps on your final set to estimate 1RM."}</div>
+
+    <hr>
+    <details>
+      <summary class="sm dim" style="cursor:pointer">Warm-up sets (${warmSets(lift).map(s=>s.pct+'%').join(' · ')})</summary>
+      <div style="margin-top:8px">
+        ${warmSets(lift).map(s=>`<div class="row sm mono" style="padding:5px 0"><span class="dim">${s.pct}%</span><span>${fmtW(s.w)} kg × ${s.reps}</span></div>`).join("")}
+      </div>
+    </details>
+  </div>`;
+}
+
+function bindToday(day, log){
+  document.querySelectorAll("[data-day]").forEach(b=>{
+    b.onclick = ()=>{ S.selDay = b.dataset.day; save(); render(); };
+  });
+
+  document.querySelectorAll("[data-set]").forEach(b=>{
+    b.onclick = ()=>{
+      const k = b.dataset.set;
+      const on = !log.main[k];
+      if(on) log.main[k] = true; else delete log.main[k];
+      save();
+      if(on) Timer.start(S.settings.rest || 150, "REST · " + (LIFTS[day.lift]?LIFTS[day.lift].short:""));
+      render();
+    };
+  });
+
+  document.querySelectorAll("[data-extra]").forEach(b=>{
+    b.onclick = ()=>{
+      const k = b.dataset.extra;
+      const on = !(log.extra && log.extra[k]);
+      log.extra = log.extra || {};
+      if(on) log.extra[k]=true; else delete log.extra[k];
+      save(); render();
+    };
+  });
+
+  const noteEl = document.getElementById("note");
+  if(noteEl) noteEl.oninput = ()=>{ log.note = noteEl.value; clearTimeout(noteEl._t); noteEl._t=setTimeout(()=>{ save(); },600); };
+
+  const ab = document.getElementById("log-amrap");
+  if(ab) ab.onclick = ()=>{
+    const r = parseInt(document.getElementById("amrap-reps").value,10);
+    if(!r || r<1){ toast("Enter your rep count"); return; }
+    log.main.reps = r;
+    const sets = mainSets(day.lift);
+    log.main.amrapW = sets[sets.length-1].w;
+    save(); toast("Logged "+r+" reps"); render();
+  };
+
+  const fin = document.getElementById("finish");
+  if(fin) fin.onclick = ()=>{
+    if(log.done){ log.done=false; save(); render(); return; }
+    log.done = true; log.ts = Date.now();
+    if(!S.logs[logId(day.key)]) S.logs[logId(day.key)] = log;
+    save();
+    toast("Strong work 💪");
+    checkWeekComplete();
+    render();
+  };
+}
+
+function checkWeekComplete(){
+  const missing = DAYS.filter(d=>!d.rest && !hasLog(d.key));
+  if(missing.length===0) toast("Week complete — check the Week tab");
+}
+
+/* ============================ WEEK ============================ */
+function renderWeek(){
+  const ph = phaseInfo();
+  const done = DAYS.filter(d=>!d.rest && hasLog(d.key)).length;
+  const total = DAYS.filter(d=>!d.rest).length;
+
+  let html = `
+  <div class="top">
+    <div class="brand"><span class="dot"></span>Week ${S.week}</div>
+    <div class="pill">${ph.name}</div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <div>
+        <div class="card-t" style="margin-bottom:2px">Cycle ${S.cycle}</div>
+        <div style="font-size:16px;font-weight:700">${weekOfCycleLabel(S.week)}</div>
+      </div>
+      <div class="mono" style="font-size:23px;font-weight:800">${done}<span class="dim" style="font-size:15px">/${total}</span></div>
+    </div>
+    <div class="bar"><i style="width:${pct(done,total)}%"></i></div>
+    ${isDeload()? `<p class="xs" style="color:var(--amber);margin:10px 0 0">Deload week: 40/50/60% main lifts, half the conditioning volume.</p>`:""}
+  </div>`;
+
+  // 4 week progress
+  html += `<div class="card">
+    <div class="card-t">This cycle</div>
+    <div class="grid2">
+      ${[1,2,3,4].map(w=>`
+        <button class="btn-sm ${S.week===w?'':'dark'}" style="${S.week===w?'background:var(--accent);border-color:var(--accent);color:#fff':''}" data-week="${w}">
+          <div style="font-size:10px;letter-spacing:.08em;opacity:.75;font-weight:800">WEEK ${w}</div>
+          <div style="font-size:12.5px;margin-top:2px">${w===4?"Deload":WAVES[w].label}</div>
+        </button>`).join("")}
+    </div>
+  </div>`;
+
+  // day list
+  html += `<div class="card"><div class="card-t">Sessions</div>`;
+  DAYS.forEach(d=>{
+    const isDone = !d.rest && hasLog(d.key);
+    const isRest = !!d.rest;
+    html += `<div class="item ${isDone?'done':''} ${isRest?'':''}" data-open="${d.key}" style="${isRest?'opacity:.5':''}">
+      <div class="chk mini ${isDone?'on':''}" style="pointer-events:none">${isDone?'✓':''}</div>
+      <div class="txt">
+        <div class="nm">${esc(d.title)}</div>
+        <div class="ld">${esc(d.d)} · ${esc(d.tag)}${d.rest?'':' · ~'+d.est+' min'}</div>
+      </div>
+      <div class="dim" style="font-size:18px">›</div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // advance
+  html += `<div class="card flat">
+    <div class="card-t">Progress the plan</div>
+    <p class="sm dim" style="margin:0 0 12px">Finished this week? Move on when the training is done, not on a calendar.</p>
+    <button class="btn ghost" id="nextweek">${S.week<4? 'Advance to Week '+(S.week+1) : 'Finish Cycle '+S.cycle+' →'}</button>
+    ${S.week>1? `<div class="spacer"></div><button class="btn dark" id="prevweek">← Back to Week ${S.week-1}</button>`:""}
+  </div>`;
+
+  html += `<div class="card flat">
+    <div class="card-t">Phase guide</div>
+    ${PHASES.map(p=>`<div class="row sm" style="padding:6px 0;${p.id===ph.id?'':'opacity:.45'}">
+      <span style="font-weight:700">${p.name} <span class="dim xs">${p.range}</span></span>
+      <span class="xs dim" style="text-align:right;max-width:60%">${p.note}</span>
+    </div>`).join("")}
+  </div>
+  <div class="spacer"></div>`;
+
+  document.getElementById("app").innerHTML = html;
+
+  document.querySelectorAll("[data-open]").forEach(b=>{ b.onclick = ()=>{ S.selDay=b.dataset.open; S.view="today"; save(); render(); }; });
+  document.querySelectorAll("[data-week]").forEach(b=>{ b.onclick = ()=>{ S.week=parseInt(b.dataset.week,10); save(); render(); }; });
+  document.getElementById("nextweek").onclick = ()=>{
+    if(S.week<4){ S.week++; save(); toast("Week "+S.week); render(); }
+    else finishCycle();
+  };
+  const pv = document.getElementById("prevweek");
+  if(pv) pv.onclick = ()=>{ S.week--; save(); render(); };
+}
+
+function finishCycle(){
+  const before = {...S.tms};
+  Object.keys(LIFTS).forEach(k=>{
+    if(S.tms[k]>0) S.tms[k] = roundTo(S.tms[k] + LIFTS[k].inc);
+  });
+  S.tmHistory.push({cycle:S.cycle, date:iso(), tms:{...S.tms}});
+  S.cycle++; S.week = 1; S.cycleStart = iso();
+  save();
+  toast("Cycle "+S.cycle+" — TMs up");
+  S.view = "progress"; render();
+}
+
+/* ============================ PROGRESS ============================ */
+function renderProgress(){
+  const lift = S.chartLift || "squat";
+  const hist = e1rmHistory(lift);
+  const ph = phaseInfo();
+
+  let html = `
+  <div class="top">
+    <div class="brand"><span class="dot"></span>Progress</div>
+    <div class="pill">${ph.name}</div>
+  </div>
+
+  <div class="grid2" style="margin-bottom:12px">
+    ${Object.keys(LIFTS).map(k=>`
+      <div class="card" style="margin:0;padding:14px">
+        <div class="xs dim" style="font-weight:800;letter-spacing:.08em">${LIFTS[k].short}</div>
+        <div class="mono" style="font-size:24px;font-weight:800;letter-spacing:-.03em;margin-top:4px">${fmtW(S.tms[k])}<span class="xs dim"> kg</span></div>
+        <div class="xs dim">TM · 1RM ${fmtW(S.oneRMs[k])}</div>
+      </div>`).join("")}
+  </div>
+
+  <div class="card">
+    <div class="row" style="margin-bottom:12px">
+      <div class="card-t" style="margin:0">Estimated 1RM</div>
+      <div class="pill ${hist.length>1?'on':''}">${hist.length} pt${hist.length===1?'':'s'}</div>
+    </div>
+    <div class="chips" style="margin-bottom:14px">
+      ${Object.keys(LIFTS).map(k=>`<button class="chip ${k===lift?'on':''}" data-lift="${k}">${LIFTS[k].short}</button>`).join("")}
+    </div>
+    ${chart(hist)}
+    <div class="xs dim" style="margin-top:10px">Estimated from your AMRAP set (Epley). Log reps on the last set to build this curve.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Recent sessions</div>
+    ${recentSessions()}
+  </div>
+
+  <div class="card">
+    <div class="card-t">Volume — last 8 weeks</div>
+    ${volumeBars()}
+  </div>
+
+  <div class="card">
+    <div class="card-t">Benchmarks</div>
+    <p class="sm dim" style="margin:-4px 0 12px">Record real times. These feed your race prediction.</p>
+    ${benchTable()}
+    <div class="spacer"></div>
+    <button class="btn ghost" id="add-bm">+ Add Benchmark</button>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Training max history</div>
+    ${S.tmHistory.length? S.tmHistory.map(h=>`<div class="row sm mono" style="padding:6px 0;border-bottom:1px solid var(--line)">
+      <span class="dim">Cycle ${h.cycle} → ${h.cycle+1}</span>
+      <span>${fmtW(h.tms.squat)} / ${fmtW(h.tms.bench)} / ${fmtW(h.tms.deadlift)} / ${fmtW(h.tms.press)}</span>
+    </div>`).join("") : `<p class="sm dim" style="margin:0">Nothing yet — TMs move up when you finish a cycle.</p>`}
+  </div>
+  <div class="spacer"></div>`;
+
+  document.getElementById("app").innerHTML = html;
+  document.querySelectorAll("[data-lift]").forEach(b=>{ b.onclick=()=>{ S.chartLift=b.dataset.lift; save(); render(); }; });
+  document.getElementById("add-bm").onclick = ()=> openBenchmark();
+}
+
+function e1rmHistory(lift){
+  const out = [];
+  Object.keys(S.logs).forEach(id=>{
+    const l = S.logs[id]; if(!l || !l.main || !l.main.reps) return;
+    const dayKey = id.split("|")[1];
+    const day = DAYS.find(d=>d.key===dayKey);
+    if(!day || day.lift!==lift) return;
+    const date = id.split("|")[0];
+    // weight used for that wave/week is unknown retroactively; approximate with TM at log time
+    const w = guessAmrapWeight(l, day);
+    if(!w) return;
+    out.push({date, v:e1rm(w, l.main.reps)});
+  });
+  out.sort((a,b)=> a.date<b.date?-1:1);
+  return out;
+}
+function guessAmrapWeight(l, day){
+  if(l.main && l.main.amrapW) return l.main.amrapW;
+  const sets = mainSets(day.lift);
+  return sets[sets.length-1].w;
+}
+
+function chart(pts){
+  const W = 340, H = 168, L = 12, R = 12, T = 26, B = 24;
+  const pw = W - L - R, phh = H - T - B;
+  if(pts.length<2){
+    return `<div style="height:140px;display:grid;place-items:center;border:1px dashed var(--line);border-radius:12px">
+      <span class="sm dim" style="text-align:center;padding:0 20px">Log two sessions with AMRAP reps to see a trend</span></div>`;
+  }
+  const vs = pts.map(p=>p.v);
+  let min = Math.min(...vs), max = Math.max(...vs);
+  if(max===min){ max = min+5; min = Math.max(0,min-5); }
+  const pad = (max-min)*0.18;
+  min = Math.max(0, min-pad); max = max+pad;
+  const range = max-min || 1;
+  const x = i => L + (pts.length===1? pw/2 : i*pw/(pts.length-1));
+  const y = v => T + phh - ((v-min)/range)*phh;
+  const d = pts.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
+  const area = `${d} L${x(pts.length-1).toFixed(1)},${T+phh} L${x(0).toFixed(1)},${T+phh} Z`;
+  const grid = [0,.5,1].map(f=>{
+    const yy = T + phh*f;
+    return `<line x1="${L}" y1="${yy}" x2="${W-R}" y2="${yy}" stroke="#252D3A" stroke-width="1" stroke-dasharray="3 4"/>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+    <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FF5A1F" stop-opacity=".30"/>
+      <stop offset="100%" stop-color="#FF5A1F" stop-opacity="0"/>
+    </linearGradient></defs>
+    ${grid}
+    <path d="${area}" fill="url(#g1)"/>
+    <path d="${d}" fill="none" stroke="#FF5A1F" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3.4" fill="#0B0D10" stroke="#FF8C42" stroke-width="2"/>`).join("")}
+    <text x="${x(pts.length-1).toFixed(1)}" y="${(y(pts[pts.length-1].v)-11).toFixed(1)}" fill="#EDF1F6" font-size="11" font-weight="700" text-anchor="end">${Math.round(pts[pts.length-1].v)} kg</text>
+    <text x="${L}" y="${H-6}" fill="#8B97A9" font-size="9.5">${pts[0].date.slice(5)}</text>
+    <text x="${W-R}" y="${H-6}" fill="#8B97A9" font-size="9.5" text-anchor="end">${pts[pts.length-1].date.slice(5)}</text>
+  </svg>`;
+}
+
+function recentSessions(){
+  const rows = Object.keys(S.logs)
+    .filter(id=> S.logs[id] && (S.logs[id].done || Object.keys(S.logs[id].main||{}).length))
+    .sort((a,b)=> a>b?-1:1).slice(0,8);
+  if(!rows.length) return `<p class="sm dim" style="margin:0">No sessions logged yet.</p>`;
+  return rows.map(id=>{
+    const [date, dayKey] = id.split("|");
+    const d = DAYS.find(x=>x.key===dayKey);
+    const l = S.logs[id];
+    const setsDone = Object.keys(l.main||{}).filter(k=>k.startsWith("s")).length;
+    return `<div class="row sm" style="padding:7px 0;border-bottom:1px solid var(--line)">
+      <div><b>${esc(d?d.title:dayKey)}</b><div class="xs dim">${date}</div></div>
+      <div class="xs dim mono">${setsDone} set${setsDone===1?'':'s'}${l.done?' · ✓':''}</div>
+    </div>`;
+  }).join("");
+}
+
+function volumeBars(){
+  // count sets per week over last 8 weeks
+  const weeks = [];
+  for(let i=7;i>=0;i--){
+    const end = new Date(Date.now()-i*7*DAY_MS);
+    const start = new Date(end.getTime()-7*DAY_MS);
+    let n=0;
+    Object.keys(S.logs).forEach(id=>{
+      const dt = new Date(id.split("|")[0]+"T00:00:00");
+      if(dt>=start && dt<end) n += Object.keys(S.logs[id].main||{}).filter(k=>k.startsWith("s")).length;
+    });
+    weeks.push({label:"W"+(8-i), n});
+  }
+  const max = Math.max(1, ...weeks.map(w=>w.n));
+  return `<div style="display:flex;align-items:flex-end;gap:8px;height:90px">
+    ${weeks.map(w=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end">
+      <div style="width:100%;background:${w.n?'var(--accent)':'var(--card2)'};height:${Math.max(3,(w.n/max)*70)}px;border-radius:5px;opacity:${w.n?1:.5}"></div>
+      <span class="xs dim">${w.label}</span>
+    </div>`).join("")}
+  </div>`;
+}
+
+function benchTable(){
+  if(!S.benchmarks.length) return `<p class="sm dim" style="margin:0">Nothing recorded yet.</p>`;
+  return `<table><tr><th>Benchmark</th><th>Result</th><th>Date</th></tr>
+    ${S.benchmarks.slice().reverse().slice(0,8).map(b=>`<tr>
+      <td>${esc(b.station)}</td>
+      <td class="mono" style="font-weight:700">${esc(b.value)}</td>
+      <td class="xs dim" style="text-align:right">${b.date.slice(5)}</td>
+    </tr>`).join("")}</table>`;
+}
+
+function openBenchmark(){
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:flex-end;padding:16px;backdrop-filter:blur(6px)";
+  wrap.innerHTML = `<div style="background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;width:100%;max-width:600px;margin:0 auto">
+    <div class="card-t">New benchmark</div>
+    <label class="f"><span>Station</span>
+      <select id="bm-station">${BENCHMARKS.map(b=>`<option>${b}</option>`).join("")}</select></label>
+    <label class="f"><span>Result (time or value)</span>
+      <input id="bm-value" placeholder="e.g. 4:12 or 2:05/500m"></label>
+    <div class="row" style="gap:10px;margin-top:6px">
+      <button class="btn ghost" id="bm-cancel" style="flex:1">Cancel</button>
+      <button class="btn" id="bm-save" style="flex:2">Save</button>
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector("#bm-cancel").onclick = ()=> wrap.remove();
+  wrap.querySelector("#bm-save").onclick = ()=>{
+    const station = wrap.querySelector("#bm-station").value;
+    const value = wrap.querySelector("#bm-value").value.trim();
+    if(!value){ toast("Enter a result"); return; }
+    S.benchmarks.push({id:Date.now(), station, value, date:iso()});
+    save(); wrap.remove(); render(); toast("Benchmark saved");
+  };
+}
+
+/* ============================ RACE ============================ */
+function renderRace(){
+  const raceD = daysToRace();
+  const plan = racePlan();
+  const pred = plan.total;
+
+  let html = `
+  <div class="top">
+    <div class="brand"><span class="dot"></span>Race</div>
+    <div class="pill">Men's Open</div>
+  </div>
+
+  <div class="hero">
+    <span class="tag">TARGET</span>
+    <h1>${S.raceDate ? fmtDate(S.raceDate) : "No race booked"}</h1>
+    <div class="sub">${raceD===null? "Set a date in Setup to see the countdown." : (raceD>0? raceD+" days out" : raceD===0? "Race day — go get it." : "Race date has passed")}</div>
+    <div class="meta">
+      <div>Predicted<b class="mono">${mmss(pred)}</b></div>
+      <div>Goal<b class="mono">${S.targetTime? mmss(S.targetTime):"—"}</b></div>
+      <div>Gap<b class="mono" style="color:${S.targetTime && pred<=S.targetTime?'var(--green)':'var(--txt)'}">${S.targetTime? mmss(Math.abs(pred-S.targetTime)):"—"}</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Official loads — Men's Open</div>
+    ${RACE.map((r,i)=>`<div class="row sm" style="padding:8px 0;border-bottom:1px solid var(--line)">
+      <div><b style="font-variant-numeric:tabular-nums"><span class="dim xs">${i+1}</span> &nbsp;${esc(r.n)}</b>
+        <div class="xs dim">${esc(r.d)}</div></div>
+      <div class="mono" style="font-weight:700;color:var(--accent2)">${esc(r.l)}</div>
+    </div>`).join("")}
+    <p class="xs dim" style="margin:12px 0 0">8 × 1 km run before every station. Wall ball target 3.0 m.</p>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Race model</div>
+    <p class="sm dim" style="margin:-4px 0 14px">Edit your realistic split times. Prediction updates instantly.</p>
+    <label class="f"><span>Run pace per km (mm:ss)</span>
+      <input id="rp" value="${mmss(S.racePlan?.runPace||300)}" placeholder="5:00"></label>
+    <div class="grid2">
+      ${RACE.map((r,i)=>`
+        <label class="f"><span>${esc(r.n)}</span>
+          <input data-st="${i}" value="${mmss(S.racePlan?.stations?.[i] || DEFAULT_ST[i])}" placeholder="0:00"></label>`).join("")}
+    </div>
+    <label class="f"><span>Total goal (optional)</span>
+      <input id="tg" value="${S.targetTime?mmss(S.targetTime):""}" placeholder="e.g. 1:20:00"></label>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Pacing plan</div>
+    <table>
+      <tr><th>Split</th><th>Target</th><th>Cumulative</th></tr>
+      ${plan.rows.map(r=>`<tr>
+        <td>${r.label}</td>
+        <td class="mono">${mmss(r.split)}</td>
+        <td class="mono dim" style="text-align:right">${mmss(r.cum)}</td>
+      </tr>`).join("")}
+      <tr><td style="font-weight:800;border-top:2px solid var(--line)">FINISH</td>
+        <td class="mono" style="font-weight:800;color:var(--accent2);border-top:2px solid var(--line)">${mmss(pred)}</td>
+        <td style="border-top:2px solid var(--line)"></td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Your benchmark history</div>
+    ${benchTable()}
+  </div>
+  <div class="spacer"></div>
+  <div class="spacer"></div>`;
+
+  document.getElementById("app").innerHTML = html;
+
+  document.getElementById("rp").onchange = e=>{
+    const v = parseTime(e.target.value); if(!v) return;
+    S.racePlan = S.racePlan||{}; S.racePlan.runPace = v; save(); render();
+  };
+  document.querySelectorAll("[data-st]").forEach(inp=>{
+    inp.onchange = e=>{
+      const v = parseTime(e.target.value); if(!v) return;
+      S.racePlan = S.racePlan||{}; S.racePlan.stations = S.racePlan.stations||[];
+      S.racePlan.stations[parseInt(inp.dataset.st,10)] = v; save(); render();
+    };
+  });
+  document.getElementById("tg").onchange = e=>{
+    const v = parseTime(e.target.value);
+    S.targetTime = v || null; save(); render();
+  };
+}
+
+const DEFAULT_ST = [265,105,95,195,250,100,170,280];
+const TRANS = 8;
+
+function racePlan(){
+  const runPace = (S.racePlan && S.racePlan.runPace) || 300;
+  const st = (S.racePlan && S.racePlan.stations) || DEFAULT_ST;
+  const rows = []; let cum = 0;
+  for(let i=0;i<8;i++){
+    rows.push({label:`Run ${i+1} · 1 km`, split:runPace, cum:cum+=runPace});
+    const s = st[i] || DEFAULT_ST[i];
+    rows.push({label:RACE[i].n, split:s, cum:cum+=s});
+    rows.push({label:"Transition", split:TRANS, cum:cum+=TRANS});
+  }
+  return {total:cum, rows};
+}
+function parseTime(str){
+  if(!str) return null;
+  str = String(str).trim();
+  if(/^\d+$/.test(str)) return parseInt(str,10);
+  const parts = str.split(":").map(Number);
+  if(parts.some(isNaN)) return null;
+  if(parts.length===2) return parts[0]*60+parts[1];
+  if(parts.length===3) return parts[0]*3600+parts[1]*60+parts[2];
+  return null;
+}
+function fmtDate(d){
+  const dt = new Date(d+"T00:00:00");
+  return dt.toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
+}
+
+/* ============================ MORE / SETTINGS ============================ */
+function renderMore(){
+  let html = `
+  <div class="top"><div class="brand"><span class="dot"></span>Setup</div></div>
+
+  <div class="card">
+    <div class="card-t">Training maxes</div>
+    <p class="sm dim" style="margin:-4px 0 12px">TMs auto-increase each cycle. Editing a 1RM recalculates it at 90%.</p>
+    <div class="grid2">
+      ${Object.keys(LIFTS).map(k=>`
+        <label class="f"><span>${LIFTS[k].name} TM</span>
+          <input type="number" inputmode="decimal" step="2.5" data-tm="${k}" value="${fmtW(S.tms[k])}"></label>`).join("")}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Program</div>
+    <label class="f"><span>Race date</span><input type="date" id="rd" value="${S.raceDate||""}"></label>
+    <label class="f"><span>Rest timer (seconds)</span><input type="number" inputmode="numeric" id="rest" value="${S.settings.rest}"></label>
+    <label class="f"><span>Rounding increment (kg)</span>
+      <select id="rnd"><option value="2.5"${S.settings.round==2.5?" selected":""}>2.5 kg</option>
+      <option value="1.25"${S.settings.round==1.25?" selected":""}>1.25 kg</option>
+      <option value="5"${S.settings.round==5?" selected":""}>5 kg</option></select></label>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Cycle state</div>
+    <div class="row sm" style="padding:5px 0"><span class="dim">Cycle</span><b class="mono">${S.cycle}</b></div>
+    <div class="row sm" style="padding:5px 0"><span class="dim">Week</span><b class="mono">${S.week} — ${weekOfCycleLabel(S.week)}</b></div>
+    <div class="row sm" style="padding:5px 0"><span class="dim">Phase</span><b class="mono">${phaseInfo().name}</b></div>
+    <div class="row sm" style="padding:5px 0"><span class="dim">Sessions logged</span><b class="mono">${Object.keys(S.logs).length}</b></div>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="forcecycle">Finish cycle &amp; raise TMs</button>
+  </div>
+
+  <div class="card">
+    <div class="card-t">Data</div>
+    <p class="sm dim" style="margin:-4px 0 12px">Everything lives on this device. Export a backup before you reset your phone.</p>
+    <button class="btn ghost" id="export">Export backup (.json)</button>
+    <div class="spacer"></div>
+    <button class="btn ghost" id="import">Import backup</button>
+    <input type="file" id="file" accept="application/json" style="display:none">
+    <div class="spacer"></div>
+    <button class="btn dark" id="reset" style="color:#FF7A6B">Erase all data</button>
+  </div>
+
+  <div class="card flat">
+    <div class="card-t">How this works</div>
+    <p class="sm dim" style="margin:0 0 10px">5/3/1 handles strength on four main lifts. HYROX needs the other half: running volume, compromised running, and station-specific capacity. The week is built so hard lifting and hard conditioning never land on the same day.</p>
+    <p class="sm dim" style="margin:0">If you start feeling beat up: drop the Tuesday erg block to 3 rounds, and skip the Wednesday optional run. Never cut the Saturday long session.</p>
+  </div>
+
+  <div class="spacer"></div>
+  <p class="xs dim" style="text-align:center">HYROX 531 · works offline · v1</p>
+  <div class="spacer"></div>`;
+
+  document.getElementById("app").innerHTML = html;
+
+  document.querySelectorAll("[data-tm]").forEach(inp=>{
+    inp.onchange = ()=>{
+      const k = inp.dataset.tm;
+      const v = parseFloat(inp.value)||0;
+      S.tms[k] = v; S.oneRMs[k] = roundTo(v/0.9); save(); toast("TM updated"); render();
+    };
+  });
+  document.getElementById("rd").onchange = e=>{ S.raceDate = e.target.value||null; save(); render(); };
+  document.getElementById("rest").onchange = e=>{ S.settings.rest = Math.max(15, parseInt(e.target.value,10)||150); save(); };
+  document.getElementById("rnd").onchange = e=>{ S.settings.round = parseFloat(e.target.value); save(); render(); };
+  document.getElementById("forcecycle").onclick = ()=>{ if(confirm("Raise all training maxes and start the next cycle?")) finishCycle(); };
+
+  document.getElementById("export").onclick = ()=>{
+    const blob = new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "hyrox531-backup-"+iso()+".json";
+    a.click(); URL.revokeObjectURL(a.href);
+    toast("Backup downloaded");
+  };
+  document.getElementById("import").onclick = ()=> document.getElementById("file").click();
+  document.getElementById("file").onchange = e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ()=>{
+      try{
+        const p = JSON.parse(r.result);
+        if(!p || typeof p!=="object" || !p.tms) throw 0;
+        S = Object.assign(blank(), p); save(); toast("Backup restored"); render();
+      }catch(err){ toast("That file isn't a valid backup"); }
+    };
+    r.readAsText(f);
+  };
+  document.getElementById("reset").onclick = ()=>{
+    if(!confirm("Erase all training data on this device? Export first if you're unsure.")) return;
+    localStorage.removeItem(KEY); S = blank(); render();
+  };
+}
+
+/* ============================ INIT ============================ */
+document.addEventListener("click", e=>{
+  const nav = e.target.closest("[data-nav]");
+  if(nav){ S.view = nav.dataset.nav; S.selDay = null; save(); render(); }
+});
+
+load();
+render();
+
+// PWA install
+if("serviceWorker" in navigator && location.protocol!=="file:"){
+  window.addEventListener("load", ()=> navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>
