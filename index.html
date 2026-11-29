@@ -115,6 +115,21 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(11,13,16,.
 .navin .ico{font-size:19px;line-height:1}
 
 /* timer */
+/* plate loading */
+.loadrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.loadrow .lw{font-size:14px;font-weight:800;letter-spacing:-.01em}
+.loadrow .lw em{font-style:normal;font-size:11px;color:var(--dim);font-weight:600;margin-left:2px}
+.loadrow .lc{font-size:10.5px;color:var(--dim);margin-top:2px;font-variant-numeric:tabular-nums}
+.loadrow .lc.warn{color:var(--amber)}
+.loadrow svg{display:block}
+
+/* race model rows */
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.mrow .mname{font-size:14px;font-weight:700;line-height:1.25}
+.mrow .src{font-size:10.5px;color:var(--dim);margin-top:2px}
+.mrow .src.m{color:var(--accent2);font-weight:700}
+.mrow .src.e{color:var(--amber)}
+.minput{width:86px;flex:0 0 auto;text-align:right;padding:9px 10px;font-weight:800;font-variant-numeric:tabular-nums}
 #timer{position:fixed;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:49;
   display:none;padding:0 12px 8px}
 #timer.on{display:block}
@@ -370,7 +385,7 @@ function blank(){
     tms:{squat:0,bench:0,deadlift:0,press:0},
     cycle:1, week:1, cycleStart:null,
     logs:{}, tmHistory:[], benchmarks:[],
-    settings:{round:2.5, rest:150},
+    settings:{round:2.5, rest:150, barKg:20},
     view:"today", selDay:null, chartLift:"squat"
   };
 }
@@ -383,6 +398,11 @@ function load(){
       S.settings = Object.assign(blank().settings, p.settings||{});
       S.tms = Object.assign(blank().tms, p.tms||{});
       S.oneRMs = Object.assign(blank().oneRMs, p.oneRMs||{});
+      if(S.racePlan && S.racePlan.stations){
+        S.racePlan.manual = S.racePlan.manual || {};
+        S.racePlan.stations.forEach((v,i)=>{ if(v) S.racePlan.manual[i] = v; });
+        delete S.racePlan.stations;
+      }
     }
   }catch(e){ console.warn("load failed", e); }
 }
@@ -449,6 +469,63 @@ function pct(v,total){ return total? Math.max(0,Math.min(100,(v/total)*100)) : 0
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 function mmss(sec){ sec=Math.max(0,Math.round(sec)); return Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0"); }
 function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1400); }
+
+/* ============================ PLATE LOADING ============================ */
+const BAR_PLATES = [
+  {kg:25,   d:450, t:66, c:"#E5484D"},
+  {kg:20,   d:450, t:56, c:"#4DA3FF"},
+  {kg:15,   d:400, t:46, c:"#FFC93C"},
+  {kg:10,   d:325, t:40, c:"#3DDC84"},
+  {kg:5,    d:228, t:30, c:"#E9EDF3"},
+  {kg:2.5,  d:190, t:24, c:"#E5484D"},
+  {kg:1.25, d:160, t:17, c:"#C3CEDA"},
+  {kg:0.5,  d:134, t:14, c:"#8B97A9"}
+];
+
+function plateBreakdown(perSide){
+  let rem = Math.round(perSide*100)/100;
+  const out = [];
+  for(let guard=0; guard<30; guard++){
+    const p = BAR_PLATES.find(x=> x.kg <= rem + 0.001);
+    if(!p) break;
+    out.push(p);
+    rem = Math.round((rem - p.kg)*100)/100;
+  }
+  return {plates: out, rem: Math.max(0, rem)};
+}
+
+function plateInfo(total){
+  const bar = S.settings.barKg || 20;
+  const per = Math.max(0, (total - bar)/2);
+  const b = plateBreakdown(per);
+  return {bar, per, plates: b.plates, rem: b.rem, empty: total <= bar + 0.01};
+}
+
+function plateSVG(total){
+  const info = plateInfo(total);
+  const sc = 0.104, H = 56, mid = H/2, barH = 5;
+  const segs = [];
+  let x = 8;
+  info.plates.forEach(p=>{
+    const hh = p.d*sc;
+    const w  = Math.max(4.5, p.t*sc*1.5);
+    segs.push(`<rect x="${x.toFixed(1)}" y="${(mid-hh/2).toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="${Math.min(2.6,w/2.6).toFixed(1)}" fill="${p.c}"/>`);
+    x += w + 1.6;
+  });
+  const W = x + 16;
+  segs.unshift(`<rect x="0" y="${(mid-barH/2).toFixed(1)}" width="${W.toFixed(1)}" height="${barH}" rx="${barH/2}" fill="#5E6C82"/>`);
+  segs.push(`<rect x="${(x+0.8).toFixed(1)}" y="${mid-9}" width="5.2" height="18" rx="2" fill="#42506A"/>`);
+  return `<svg viewBox="0 0 ${W.toFixed(0)} ${H}" width="${W.toFixed(0)}" height="${H}" aria-hidden="true">${segs.join("")}</svg>`;
+}
+
+function plateCaption(total){
+  const info = plateInfo(total);
+  if(info.empty) return {text:"empty bar", warn:false};
+  if(!info.plates.length) return {text:"change plates only", warn:true};
+  const txt = info.plates.map(p=>String(Math.round(p.kg*100)/100)).join(" + ") + " per side";
+  if(info.rem > 0.01) return {text:txt + "  ⚠ " + String(Math.round(info.rem*100)/100) + " kg short", warn:true};
+  return {text:txt, warn:false};
+}
 
 /* ============================ REST TIMER ============================ */
 const Timer = {
@@ -716,6 +793,24 @@ function mainLiftCard(lift, log){
       <button class="btn-sm" id="log-amrap">Log AMRAP</button>
     </div>
     <div class="xs dim" style="margin-top:8px" id="e1rm-out">${ls.reps? "Estimated 1RM from that set: <b style='color:var(--txt)'>"+e1rm(sets[sets.length-1].w, ls.reps)+" kg</b>" : "Enter reps on your final set to estimate 1RM."}</div>
+
+    <hr>
+    <div class="card-t" style="margin-bottom:2px">Load the bar <span class="dim" style="text-transform:none;letter-spacing:0;font-weight:600">· ${S.settings.barKg||20} kg bar</span></div>
+    ${(()=>{
+      const seen = new Set();
+      return sets.map((s,i)=>{
+        const key = s.w.toFixed(2);
+        const first = !seen.has(key); seen.add(key);
+        const cap = plateCaption(s.w);
+        return `<div class="loadrow">
+          <div>
+            <div class="lw">${fmtW(s.w)}<em>kg</em>${sets.filter(x=>x.w===s.w).length>1 && first ? `<em style="margin-left:6px">sets ${sets.map((x,k)=>x.w===s.w?k+1:0).filter(Boolean).join('+')}</em>`:''}</div>
+            <div class="lc ${cap.warn?'warn':''}">${esc(cap.text)}</div>
+          </div>
+          ${first ? plateSVG(s.w) : `<span class="xs dim">same</span>`}
+        </div>`;
+      }).join("");
+    })()}
 
     <hr>
     <details>
@@ -1074,10 +1169,70 @@ function openBenchmark(){
 }
 
 /* ============================ RACE ============================ */
+const DEFAULT_ST = [265,105,95,195,250,100,170,280];
+const TRANS = 8;
+// which benchmark feeds each race station
+const STATION_BENCH = ["SkiErg 1000 m","Sled Push 50 m","Sled Pull 50 m",null,
+                       "Row 1000 m","Farmers Carry 200 m","Sandbag Lunges 100 m","Wall Balls 100"];
+// a standalone benchmark is always faster than the same station mid-race
+const FATIGUE = [1.08,1.10,1.11,1.12,1.14,1.15,1.17,1.19];
+
+function bestBench(name){
+  if(!name) return null;
+  const list = S.benchmarks.filter(b => b.station === name);
+  if(!list.length) return null;
+  const b = list[list.length-1];
+  const secs = parseBenchValue(b.value);
+  return secs ? {secs, date:b.date, raw:b.value} : null;
+}
+
+function parseBenchValue(str){
+  if(!str) return null;
+  const t = String(str).trim().toLowerCase();
+  const per500 = t.match(/(\d{1,2}:\d{2}(?::\d{2})?)\s*(?:per\s*|\/)\s*500/);
+  if(per500){ const v = parseTime(per500[1]); return v ? v*2 : null; }
+  return parseTime(t);
+}
+
+function runPaceInfo(){
+  const m = S.racePlan && S.racePlan.runPaceManual;
+  if(m) return {secs:m, src:"manual", manual:true};
+  const k1 = bestBench("1 km run");
+  if(k1) return {secs:k1.secs, src:`1 km benchmark ${k1.date.slice(5)}`};
+  const k5 = bestBench("5 km run");
+  if(k5) return {secs:Math.round(k5.secs/5), src:`5 km benchmark ${k5.date.slice(5)} · pace`};
+  return {secs:300, src:"estimate — log a 1 km run", estimate:true};
+}
+
+function stationInfo(i){
+  const manual = S.racePlan && S.racePlan.manual && S.racePlan.manual[i];
+  if(manual) return {secs:manual, src:"manual", manual:true};
+  const b = bestBench(STATION_BENCH[i]);
+  if(b) return {secs:Math.round(b.secs*FATIGUE[i]), src:`bench ${mmss(b.secs)} · ×${FATIGUE[i].toFixed(2)} fatigue`, bench:b};
+  return {secs:DEFAULT_ST[i], src:"estimate", estimate:true};
+}
+
+function racePlan(){
+  const rp = runPaceInfo();
+  const rows = []; let cum = 0;
+  for(let i=0;i<8;i++){
+    rows.push({label:`Run ${i+1} · 1 km`, split:rp.secs, cum:cum+=rp.secs});
+    const si = stationInfo(i);
+    rows.push({label:RACE[i].n, split:si.secs, cum:cum+=si.secs});
+    rows.push({label:"Transition", split:TRANS, cum:cum+=TRANS});
+  }
+  return {total:cum, rows, runPace:rp};
+}
+
 function renderRace(){
   const raceD = daysToRace();
   const plan = racePlan();
   const pred = plan.total;
+  const stInfos = RACE.map((r,i)=> stationInfo(i));
+  const estCount = (plan.runPace.estimate?1:0) + stInfos.filter(x=>x.estimate).length;
+  const benchCount = stInfos.filter(x=>x.bench).length;
+
+  const srcClass = o => o.manual ? "m" : (o.estimate ? "e" : "");
 
   let html = `
   <div class="top">
@@ -1096,6 +1251,9 @@ function renderRace(){
     </div>
   </div>
 
+  ${estCount>0 ? `<div class="banner">${estCount} split${estCount===1?"":"s"} still estimated. Log a benchmark and the prediction tightens up.</div>`
+    : `<div class="banner g">Every split is driven by a benchmark you've logged, fatigue-adjusted.</div>`}
+
   <div class="card">
     <div class="card-t">Official loads — Men's Open</div>
     ${RACE.map((r,i)=>`<div class="row sm" style="padding:8px 0;border-bottom:1px solid var(--line)">
@@ -1108,16 +1266,27 @@ function renderRace(){
 
   <div class="card">
     <div class="card-t">Race model</div>
-    <p class="sm dim" style="margin:-4px 0 14px">Edit your realistic split times. Prediction updates instantly.</p>
-    <label class="f"><span>Run pace per km (mm:ss)</span>
-      <input id="rp" value="${mmss(S.racePlan?.runPace||300)}" placeholder="5:00"></label>
-    <div class="grid2">
-      ${RACE.map((r,i)=>`
-        <label class="f"><span>${esc(r.n)}</span>
-          <input data-st="${i}" value="${mmss(S.racePlan?.stations?.[i] || DEFAULT_ST[i])}" placeholder="0:00"></label>`).join("")}
+    <p class="sm dim" style="margin:-4px 0 10px">Splits come from your benchmarks, scaled for race fatigue. Type over any value to override it.</p>
+
+    <div class="mrow">
+      <div><div class="mname">Run pace <span class="dim xs" style="font-weight:600">/ km</span></div>
+        <div class="src ${srcClass(plan.runPace)}">${esc(plan.runPace.src)}</div></div>
+      <input class="minput" inputmode="numeric" id="rp" value="${mmss(plan.runPace.secs)}">
     </div>
+
+    ${RACE.map((r,i)=>{ const si = stInfos[i]; return `
+    <div class="mrow">
+      <div><div class="mname"><span class="dim xs">${i+1}</span> ${esc(r.n)}</div>
+        <div class="src ${srcClass(si)}">${esc(si.src)}</div></div>
+      <input class="minput" inputmode="numeric" data-st="${i}" value="${mmss(si.secs)}">
+    </div>`; }).join("")}
+
+    <div style="height:14px"></div>
     <label class="f"><span>Total goal (optional)</span>
-      <input id="tg" value="${S.targetTime?mmss(S.targetTime):""}" placeholder="e.g. 1:20:00"></label>
+      <input id="tg" inputmode="numeric" value="${S.targetTime?mmss(S.targetTime):""}" placeholder="e.g. 1:20:00"></label>
+
+    ${(benchCount||plan.runPace.manual||stInfos.some(x=>x.manual)) ? `<button class="btn-sm" id="clearman" style="width:100%">Clear manual overrides</button>`:""}
+    <p class="xs dim" style="margin:10px 0 0">Benchmarks are recorded in Progress → Add Benchmark. A standalone station time is always faster than the same station at kilometre six, hence the multiplier.</p>
   </div>
 
   <div class="card">
@@ -1145,37 +1314,37 @@ function renderRace(){
   document.getElementById("app").innerHTML = html;
 
   document.getElementById("rp").onchange = e=>{
-    const v = parseTime(e.target.value); if(!v) return;
-    S.racePlan = S.racePlan||{}; S.racePlan.runPace = v; save(); render();
+    const v = parseTime(e.target.value);
+    S.racePlan = S.racePlan || {};
+    if(!v){ delete S.racePlan.runPaceManual; }
+    else S.racePlan.runPaceManual = v;
+    save(); render();
   };
+
   document.querySelectorAll("[data-st]").forEach(inp=>{
     inp.onchange = e=>{
-      const v = parseTime(e.target.value); if(!v) return;
-      S.racePlan = S.racePlan||{}; S.racePlan.stations = S.racePlan.stations||[];
-      S.racePlan.stations[parseInt(inp.dataset.st,10)] = v; save(); render();
+      const i = parseInt(inp.dataset.st,10);
+      const v = parseTime(e.target.value);
+      S.racePlan = S.racePlan || {};
+      S.racePlan.manual = S.racePlan.manual || {};
+      if(!v){ delete S.racePlan.manual[i]; }
+      else S.racePlan.manual[i] = v;
+      save(); render();
     };
   });
+
   document.getElementById("tg").onchange = e=>{
     const v = parseTime(e.target.value);
     S.targetTime = v || null; save(); render();
   };
+
+  const clear = document.getElementById("clearman");
+  if(clear) clear.onclick = ()=>{
+    if(S.racePlan){ delete S.racePlan.manual; delete S.racePlan.runPaceManual; }
+    save(); toast("Back to benchmarks"); render();
+  };
 }
 
-const DEFAULT_ST = [265,105,95,195,250,100,170,280];
-const TRANS = 8;
-
-function racePlan(){
-  const runPace = (S.racePlan && S.racePlan.runPace) || 300;
-  const st = (S.racePlan && S.racePlan.stations) || DEFAULT_ST;
-  const rows = []; let cum = 0;
-  for(let i=0;i<8;i++){
-    rows.push({label:`Run ${i+1} · 1 km`, split:runPace, cum:cum+=runPace});
-    const s = st[i] || DEFAULT_ST[i];
-    rows.push({label:RACE[i].n, split:s, cum:cum+=s});
-    rows.push({label:"Transition", split:TRANS, cum:cum+=TRANS});
-  }
-  return {total:cum, rows};
-}
 function parseTime(str){
   if(!str) return null;
   str = String(str).trim();
@@ -1214,6 +1383,10 @@ function renderMore(){
       <select id="rnd"><option value="2.5"${S.settings.round==2.5?" selected":""}>2.5 kg</option>
       <option value="1.25"${S.settings.round==1.25?" selected":""}>1.25 kg</option>
       <option value="5"${S.settings.round==5?" selected":""}>5 kg</option></select></label>
+    <label class="f" style="margin-bottom:0"><span>Bar weight (for plate maths)</span>
+      <select id="bar"><option value="20"${S.settings.barKg==20?" selected":""}>20 kg — olympic</option>
+      <option value="15"${S.settings.barKg==15?" selected":""}>15 kg — women's / technique</option>
+      <option value="10"${S.settings.barKg==10?" selected":""}>10 kg — training bar</option></select></label>
   </div>
 
   <div class="card">
@@ -1259,6 +1432,7 @@ function renderMore(){
   document.getElementById("rd").onchange = e=>{ S.raceDate = e.target.value||null; save(); render(); };
   document.getElementById("rest").onchange = e=>{ S.settings.rest = Math.max(15, parseInt(e.target.value,10)||150); save(); };
   document.getElementById("rnd").onchange = e=>{ S.settings.round = parseFloat(e.target.value); save(); render(); };
+  document.getElementById("bar").onchange = e=>{ S.settings.barKg = parseInt(e.target.value,10); save(); render(); };
   document.getElementById("forcecycle").onclick = ()=>{ if(confirm("Raise all training maxes and start the next cycle?")) finishCycle(); };
 
   document.getElementById("export").onclick = ()=>{
