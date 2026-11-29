@@ -386,7 +386,7 @@ function blank(){
     tms:{squat:0,bench:0,deadlift:0,press:0},
     cycle:1, week:1, cycleStart:null,
     logs:{}, tmHistory:[], benchmarks:[],
-    settings:{round:2.5, rest:150, barKg:20},
+    settings:{round:2.5, rest:150, barKg:20, system:"kg", barLb:45, roundLb:5},
     view:"today", selDay:null, chartLift:"squat"
   };
 }
@@ -417,14 +417,41 @@ function dayIndex(k){ return DAYS.findIndex(d=>d.key===k); }
 function roundTo(w, inc){ inc = inc||S.settings.round; if(!w) return 0; return Math.round(w/inc)*inc; }
 function fmtW(w){ return (Math.round(w*10)/10).toString().replace(/\.0$/,""); }
 const KG2LB = 2.20462262;
-function fmtLb(kg){
+
+/* Everything is stored in kg. Everything is DISPLAYED in the athlete's unit. */
+function sys(){ return S.settings.system === "lb" ? "lb" : "kg"; }
+function isLb(){ return sys() === "lb"; }
+function altUnit(){ return isLb() ? "kg" : "lb"; }
+function toU(kg){ return isLb() ? kg * KG2LB : kg; }
+function fromU(v){ return isLb() ? v / KG2LB : v; }
+function fmtNum(v){ return String(Math.round(v*100)/100); }
+function fmtU(kg){
+  const v = toU(kg);
+  if(isLb()) return String(v >= 20 ? Math.round(v) : Math.round(v*2)/2);
+  return fmtW(v);
+}
+function alt(kg){
+  if(isLb()) return fmtW(kg);
   const lb = kg * KG2LB;
   return String(lb >= 20 ? Math.round(lb) : Math.round(lb*2)/2);
 }
-function dual(kg){ return fmtW(kg) + " kg / " + fmtLb(kg) + " lb"; }
+function dual(kg){ return fmtU(kg) + " " + sys() + " (" + alt(kg) + " " + altUnit() + ")"; }
 function dualStr(str){
-  return String(str).replace(/(\d+(?:\.\d+)?)\s*kg\b/gi, (m, v)=> v + " kg (" + fmtLb(parseFloat(v)) + " lb)");
+  return String(str).replace(/(\d+(?:\.\d+)?)\s*kg\b/gi, (m, v)=>{
+    const kg = parseFloat(v);
+    if(isLb()){
+      const lb = kg*KG2LB;
+      const r = lb >= 20 ? Math.round(lb) : Math.round(lb*2)/2;
+      return r + " lb (" + v + " kg)";
+    }
+    return v + " kg (" + alt(kg) + " lb)";
+  });
 }
+function roundU(kg){
+  const inc = isLb() ? (S.settings.roundLb || 5) : (S.settings.round || 2.5);
+  return fromU(Math.round(toU(kg)/inc)*inc);
+}
+function barWeight(){ return isLb() ? (S.settings.barLb || 45) : (S.settings.barKg || 20); }
 function phase(){ return S.cycle<=2 ? "base" : (S.cycle<=4 ? "build" : "peak"); }
 function phaseInfo(){ return PHASES.find(p=>p.id===phase()); }
 function blocksFor(day){ return Array.isArray(day.blocks) ? day.blocks : (day.blocks[phase()] || day.blocks.base); }
@@ -442,7 +469,7 @@ function mainSets(lift){
   const last = w.sets[w.sets.length-1][0];
   return w.sets.map(([p,r])=>({
     pct: Math.round(p*100),
-    w: roundTo(tm*p),
+    w: roundU(tm*p),
     reps: r,
     amrap: w.amrap && p===last
   }));
@@ -481,34 +508,45 @@ function mmss(sec){ sec=Math.max(0,Math.round(sec)); return Math.floor(sec/60)+"
 function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),1400); }
 
 /* ============================ PLATE LOADING ============================ */
-const BAR_PLATES = [
-  {kg:25,   d:450, t:66, c:"#E5484D"},
-  {kg:20,   d:450, t:56, c:"#4DA3FF"},
-  {kg:15,   d:400, t:46, c:"#FFC93C"},
-  {kg:10,   d:325, t:40, c:"#3DDC84"},
-  {kg:5,    d:228, t:30, c:"#E9EDF3"},
-  {kg:2.5,  d:190, t:24, c:"#E5484D"},
-  {kg:1.25, d:160, t:17, c:"#C3CEDA"},
-  {kg:0.5,  d:134, t:14, c:"#8B97A9"}
+const KG_PLATES = [
+  {v:25,   d:450, t:66, c:"#E5484D"},
+  {v:20,   d:450, t:56, c:"#4DA3FF"},
+  {v:15,   d:400, t:46, c:"#FFC93C"},
+  {v:10,   d:325, t:40, c:"#3DDC84"},
+  {v:5,    d:228, t:30, c:"#E9EDF3"},
+  {v:2.5,  d:190, t:24, c:"#E5484D"},
+  {v:1.25, d:160, t:17, c:"#C3CEDA"},
+  {v:0.5,  d:134, t:14, c:"#8B97A9"}
 ];
+const LB_PLATES = [
+  {v:45,  d:450, t:70, c:"#E5484D"},
+  {v:35,  d:400, t:56, c:"#4DA3FF"},
+  {v:25,  d:325, t:46, c:"#3DDC84"},
+  {v:10,  d:230, t:30, c:"#E9EDF3"},
+  {v:5,   d:190, t:26, c:"#FFC93C"},
+  {v:2.5, d:160, t:18, c:"#C3CEDA"}
+];
+function plateSet(){ return isLb() ? LB_PLATES : KG_PLATES; }
 
-function plateBreakdown(perSide){
+function plateBreakdown(perSide, list){
   let rem = Math.round(perSide*100)/100;
   const out = [];
   for(let guard=0; guard<30; guard++){
-    const p = BAR_PLATES.find(x=> x.kg <= rem + 0.001);
+    const p = list.find(x=> x.v <= rem + 0.001);
     if(!p) break;
     out.push(p);
-    rem = Math.round((rem - p.kg)*100)/100;
+    rem = Math.round((rem - p.v)*100)/100;
   }
   return {plates: out, rem: Math.max(0, rem)};
 }
 
-function plateInfo(total){
-  const bar = S.settings.barKg || 20;
+function plateInfo(totalKg){
+  const lb = isLb();
+  const bar = barWeight();
+  const total = lb ? toU(totalKg) : totalKg;
   const per = Math.max(0, (total - bar)/2);
-  const b = plateBreakdown(per);
-  return {bar, per, plates: b.plates, rem: b.rem, empty: total <= bar + 0.01};
+  const b = plateBreakdown(per, plateSet());
+  return {bar, total, per, plates:b.plates, rem:b.rem, empty: total <= bar + 0.01, unit: lb ? "lb" : "kg"};
 }
 
 function plateSVG(total){
@@ -531,13 +569,18 @@ function plateSVG(total){
   return `<svg viewBox="0 0 ${W.toFixed(0)} ${H}" width="${W.toFixed(0)}" height="${H}" aria-hidden="true">${segs.join("")}</svg>`;
 }
 
-function plateCaption(total){
-  const info = plateInfo(total);
+function plateCaption(totalKg){
+  const info = plateInfo(totalKg);
   if(info.empty) return {text:"empty bar", warn:false};
   if(!info.plates.length) return {text:"change plates only", warn:true};
-  const txt = info.plates.map(p=>String(Math.round(p.kg*100)/100)).join(" + ") + " per side";
-  const side = fmtW(info.per) + " kg (" + fmtLb(info.per) + " lb)";
-  if(info.rem > 0.01) return {text:txt + " · " + side + "  ⚠ " + String(Math.round(info.rem*100)/100) + " kg short", warn:true};
+  const txt = info.plates.map(p=>fmtNum(p.v)).join(" + ") + " per side";
+  const otherVal = info.unit === "lb" ? info.per/KG2LB : info.per*KG2LB;
+  const other = info.unit === "lb"
+    ? fmtW(otherVal)
+    : String(otherVal >= 20 ? Math.round(otherVal) : Math.round(otherVal*2)/2);
+  const NB = "\u00A0";
+  const side = fmtNum(info.per) + NB + info.unit + " (" + other + NB + (info.unit==="lb"?"kg":"lb") + ")";
+  if(info.rem > 0.01) return {text:txt + " · " + side + "  ⚠ " + fmtNum(info.rem) + " " + info.unit + " short", warn:true};
   return {text:txt + " · " + side, warn:false};
 }
 
@@ -618,13 +661,22 @@ function renderSetup(){
   </div>
 
   <div class="card">
+    <div class="card-t">Weight system</div>
+    <p class="sm dim" style="margin:0 0 10px">What your gym actually loads with. Plates, bar and rounding all follow this.</p>
+    <div class="grid2">
+      <button class="btn-sm ${!isLb()?'on':''}" data-sys="kg" style="${!isLb()?'background:var(--accent);border-color:var(--accent);color:#fff':''}">Kilograms</button>
+      <button class="btn-sm ${isLb()?'on':''}" data-sys="lb" style="${isLb()?'background:var(--accent);border-color:var(--accent);color:#fff':''}">Pounds</button>
+    </div>
+  </div>
+
+  <div class="card">
     <div class="card-t">Your lifts — heaviest clean set</div>
-    <p class="sm dim" style="margin:0 0 14px">Estimate is fine — an honest 5-rep best is better than a flattering single. You can edit these any time in Setup.</p>
+    <p class="sm dim" style="margin:0 0 14px">Estimate is fine — an honest 5-rep best is better than a flattering single. Enter in ${sys()}.</p>
     <div class="grid2">
       ${Object.keys(LIFTS).map(k=>`
-        <label class="f"><span>${LIFTS[k].name} 1RM · kg</span>
-          <input type="number" inputmode="decimal" step="2.5" placeholder="0" id="orm-${k}" value="${S.oneRMs[k]||""}">
-          <div class="xs dim" id="lbm-${k}" style="margin-top:4px">${S.oneRMs[k]? fmtLb(S.oneRMs[k])+" lb" : "kg — converts to lb automatically"}</div>
+        <label class="f"><span>${LIFTS[k].name} 1RM · ${sys()}</span>
+          <input type="number" inputmode="decimal" step="${isLb()?5:2.5}" placeholder="0" id="orm-${k}" value="${S.oneRMs[k]? (isLb()? fmtU(S.oneRMs[k]) : "") : ""}">
+          <div class="xs dim" id="lbm-${k}" style="margin-top:4px">${S.oneRMs[k]? alt(S.oneRMs[k])+" "+altUnit() : ""}</div>
         </label>`).join("")}
     </div>
   </div>
@@ -640,21 +692,32 @@ function renderSetup(){
   <p class="xs dim" style="text-align:center">Your data stays on this phone. Nothing is uploaded.</p>
   `;
 
+  document.querySelectorAll("[data-sys]").forEach(b=>{
+    b.onclick = ()=>{
+      S.settings.system = b.dataset.sys;
+      if(S.settings.system === "lb" && !S.settings.barLb) S.settings.barLb = 45;
+      save(); render();
+    };
+  });
+
   Object.keys(LIFTS).forEach(k=>{
     const inp = document.getElementById("orm-"+k);
     const out = document.getElementById("lbm-"+k);
     if(inp && out) inp.oninput = ()=>{
       const v = parseFloat(inp.value)||0;
-      out.textContent = v ? fmtLb(v)+" lb" : "kg — converts to lb automatically";
+      out.textContent = v ? alt(fromU(v))+" "+altUnit() : "";
     };
   });
 
   document.getElementById("finish-setup").onclick = ()=>{
     const orm = {};
-    Object.keys(LIFTS).forEach(k=>{ orm[k] = parseFloat(document.getElementById("orm-"+k).value)||0; });
+    Object.keys(LIFTS).forEach(k=>{
+      const raw = parseFloat(document.getElementById("orm-"+k).value);
+      orm[k] = isNaN(raw) ? 0 : fromU(raw);
+    });
     if(Object.values(orm).every(v=>v<=0)){ toast("Enter at least one lift"); return; }
     S.oneRMs = orm;
-    Object.keys(orm).forEach(k=>{ S.tms[k] = roundTo(orm[k]*0.9); });
+    Object.keys(orm).forEach(k=>{ S.tms[k] = roundU(orm[k]*0.9); });
     S.raceDate = document.getElementById("racedate").value || null;
     S.cycleStart = iso(); S.setup = true; S.view = "today";
     save(); render();
@@ -705,7 +768,7 @@ function renderToday(){
     const items = isDeload() ? b.items.map(it=>({...it, s:shrink(it.s)})) : b.items;
     html += `<div class="card">
       <div class="card-t">${esc(b.t)}</div>
-      ${b.note ? `<p class="sm dim" style="margin:-4px 0 10px">${esc(b.note)}</p>` : ""}
+      ${b.note ? `<p class="sm dim" style="margin:-4px 0 10px">${esc(dualStr(b.note))}</p>` : ""}
       ${items.map((it, ii)=>{
         const k = "b"+bi+"i"+ii;
         const on = !!(log.extra && log.extra[k]);
@@ -791,8 +854,8 @@ function mainLiftCard(lift, log){
       </div>
       <div style="text-align:right">
         <div class="xs dim" style="font-weight:700;letter-spacing:.06em">TRAINING MAX</div>
-        <div class="mono" style="font-size:19px;font-weight:800">${fmtW(tm)}<span class="xs dim"> kg</span></div>
-        <div class="xs dim mono">${fmtLb(tm)} lb</div>
+        <div class="mono" style="font-size:19px;font-weight:800">${fmtU(tm)}<span class="xs dim"> ${sys()}</span></div>
+        <div class="xs dim mono">${alt(tm)} ${altUnit()}</div>
       </div>
     </div>
 
@@ -806,8 +869,8 @@ function mainLiftCard(lift, log){
       return `<div class="set ${done?'done':''} ${s.amrap?'amrap':''}">
         <div class="n">${i+1}</div>
         <div>
-          <div class="w">${fmtW(s.w)}<span>kg</span><span class="x">× ${s.reps}${s.amrap?'+':''}</span></div>
-          <div class="xs dim mono">${fmtLb(s.w)} lb · ${s.pct}% of TM${s.amrap?' · max reps':''}</div>
+          <div class="w">${fmtU(s.w)}<span>${sys()}</span><span class="x">× ${s.reps}${s.amrap?'+':''}</span></div>
+          <div class="xs dim mono">${alt(s.w)} ${altUnit()} · ${s.pct}% of TM${s.amrap?' · max reps':''}</div>
         </div>
         <button class="chk ${done?'on':''}" data-set="${k}">${done?'✓':''}</button>
       </div>`;
@@ -820,7 +883,7 @@ function mainLiftCard(lift, log){
     <div class="xs dim" style="margin-top:8px" id="e1rm-out">${ls.reps? "Estimated 1RM from that set: <b style='color:var(--txt)'>"+dual(e1rm(sets[sets.length-1].w, ls.reps))+"</b>" : "Enter reps on your final set to estimate 1RM."}</div>
 
     <hr>
-    <div class="card-t" style="margin-bottom:2px">Load the bar <span class="dim" style="text-transform:none;letter-spacing:0;font-weight:600">· ${S.settings.barKg||20} kg (${fmtLb(S.settings.barKg||20)} lb) bar</span></div>
+    <div class="card-t" style="margin-bottom:2px">Load the bar <span class="dim" style="text-transform:none;letter-spacing:0;font-weight:600">· ${fmtNum(barWeight())} ${sys()} bar</span></div>
     ${(()=>{
       const seen = new Set();
       return sets.map((s,i)=>{
@@ -829,7 +892,7 @@ function mainLiftCard(lift, log){
         const cap = plateCaption(s.w);
         return `<div class="loadrow">
           <div>
-            <div class="lw">${fmtW(s.w)}<em>kg</em><em class="lbm">${fmtLb(s.w)} lb</em>${sets.filter(x=>x.w===s.w).length>1 && first ? `<em style="margin-left:6px">sets ${sets.map((x,k)=>x.w===s.w?k+1:0).filter(Boolean).join('+')}</em>`:''}</div>
+            <div class="lw">${fmtU(s.w)}<em>${sys()}</em><em class="lbm">${alt(s.w)} ${altUnit()}</em>${sets.filter(x=>x.w===s.w).length>1 && first ? `<em style="margin-left:6px">sets ${sets.map((x,k)=>x.w===s.w?k+1:0).filter(Boolean).join('+')}</em>`:''}</div>
             <div class="lc ${cap.warn?'warn':''}">${esc(cap.text)}</div>
           </div>
           ${first ? plateSVG(s.w) : `<span class="xs dim">same</span>`}
@@ -841,7 +904,7 @@ function mainLiftCard(lift, log){
     <details>
       <summary class="sm dim" style="cursor:pointer">Warm-up sets (${warmSets(lift).map(s=>s.pct+'%').join(' · ')})</summary>
       <div style="margin-top:8px">
-        ${warmSets(lift).map(s=>`<div class="row sm mono" style="padding:5px 0"><span class="dim">${s.pct}%</span><span>${fmtW(s.w)} kg (${fmtLb(s.w)} lb) × ${s.reps}</span></div>`).join("")}
+        ${warmSets(lift).map(s=>`<div class="row sm mono" style="padding:5px 0"><span class="dim">${s.pct}%</span><span>${fmtU(s.w)} ${sys()} (${alt(s.w)} ${altUnit()}) × ${s.reps}</span></div>`).join("")}
       </div>
     </details>
   </div>`;
@@ -987,7 +1050,10 @@ function renderWeek(){
 function finishCycle(){
   const before = {...S.tms};
   Object.keys(LIFTS).forEach(k=>{
-    if(S.tms[k]>0) S.tms[k] = roundTo(S.tms[k] + LIFTS[k].inc);
+    if(S.tms[k] > 0){
+      const incU = isLb() ? (LIFTS[k].cls === "lower" ? 10 : 5) : LIFTS[k].inc;
+      S.tms[k] = roundU(fromU(toU(S.tms[k]) + incU));
+    }
   });
   S.tmHistory.push({cycle:S.cycle, date:iso(), tms:{...S.tms}});
   S.cycle++; S.week = 1; S.cycleStart = iso();
@@ -1012,9 +1078,9 @@ function renderProgress(){
     ${Object.keys(LIFTS).map(k=>`
       <div class="card" style="margin:0;padding:14px">
         <div class="xs dim" style="font-weight:800;letter-spacing:.08em">${LIFTS[k].short}</div>
-        <div class="mono" style="font-size:24px;font-weight:800;letter-spacing:-.03em;margin-top:4px">${fmtW(S.tms[k])}<span class="xs dim"> kg</span></div>
-        <div class="xs dim mono">${fmtLb(S.tms[k])} lb</div>
-        <div class="xs dim" style="margin-top:3px">1RM ${fmtW(S.oneRMs[k])} kg · ${fmtLb(S.oneRMs[k])} lb</div>
+        <div class="mono" style="font-size:24px;font-weight:800;letter-spacing:-.03em;margin-top:4px">${fmtU(S.tms[k])}<span class="xs dim"> ${sys()}</span></div>
+        <div class="xs dim mono">${alt(S.tms[k])} ${altUnit()}</div>
+        <div class="xs dim" style="margin-top:3px">1RM ${fmtU(S.oneRMs[k])} ${sys()} · ${alt(S.oneRMs[k])} ${altUnit()}</div>
       </div>`).join("")}
   </div>
 
@@ -1054,12 +1120,12 @@ function renderProgress(){
       <tr><th>Cycle</th><th>SQT</th><th>BEN</th><th>DL</th><th>OHP</th></tr>
       ${S.tmHistory.map(h=>`<tr>
         <td class="dim xs">C${h.cycle}→${h.cycle+1}</td>
-        <td class="mono">${fmtW(h.tms.squat)}<div class="xs dim">${fmtLb(h.tms.squat)} lb</div></td>
-        <td class="mono">${fmtW(h.tms.bench)}<div class="xs dim">${fmtLb(h.tms.bench)} lb</div></td>
-        <td class="mono">${fmtW(h.tms.deadlift)}<div class="xs dim">${fmtLb(h.tms.deadlift)} lb</div></td>
-        <td class="mono">${fmtW(h.tms.press)}<div class="xs dim">${fmtLb(h.tms.press)} lb</div></td>
+        <td class="mono">${fmtU(h.tms.squat)}<div class="xs dim">${alt(h.tms.squat)}</div></td>
+        <td class="mono">${fmtU(h.tms.bench)}<div class="xs dim">${alt(h.tms.bench)}</div></td>
+        <td class="mono">${fmtU(h.tms.deadlift)}<div class="xs dim">${alt(h.tms.deadlift)}</div></td>
+        <td class="mono">${fmtU(h.tms.press)}<div class="xs dim">${alt(h.tms.press)}</div></td>
       </tr>`).join("")}</table>
-      <p class="xs dim" style="margin:8px 0 0">Top number kg, bottom lb.</p>` : `<p class="sm dim" style="margin:0">Nothing yet — TMs move up when you finish a cycle.</p>`}
+      <p class="xs dim" style="margin:8px 0 0">Top number ${sys()}, bottom ${altUnit()}.</p>` : `<p class="sm dim" style="margin:0">Nothing yet — TMs move up when you finish a cycle.</p>`}
   </div>
   <div class="spacer"></div>`;
 
@@ -1120,7 +1186,7 @@ function chart(pts){
     <path d="${area}" fill="url(#g1)"/>
     <path d="${d}" fill="none" stroke="#FF5A1F" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     ${pts.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3.4" fill="#0B0D10" stroke="#FF8C42" stroke-width="2"/>`).join("")}
-    <text x="${x(pts.length-1).toFixed(1)}" y="${(y(pts[pts.length-1].v)-11).toFixed(1)}" fill="#EDF1F6" font-size="10" font-weight="700" text-anchor="end">${Math.round(pts[pts.length-1].v)} kg · ${fmtLb(pts[pts.length-1].v)} lb</text>
+    <text x="${x(pts.length-1).toFixed(1)}" y="${(y(pts[pts.length-1].v)-11).toFixed(1)}" fill="#EDF1F6" font-size="10" font-weight="700" text-anchor="end">${fmtU(pts[pts.length-1].v)} ${sys()}</text>
     <text x="${L}" y="${H-6}" fill="#8B97A9" font-size="9.5">${pts[0].date.slice(5)}</text>
     <text x="${W-R}" y="${H-6}" fill="#8B97A9" font-size="9.5" text-anchor="end">${pts[pts.length-1].date.slice(5)}</text>
   </svg>`;
@@ -1402,24 +1468,31 @@ function renderMore(){
     <p class="sm dim" style="margin:-4px 0 12px">TMs auto-increase each cycle. Editing a 1RM recalculates it at 90%.</p>
     <div class="grid2">
       ${Object.keys(LIFTS).map(k=>`
-        <label class="f"><span>${LIFTS[k].name} TM · kg</span>
-          <input type="number" inputmode="decimal" step="2.5" data-tm="${k}" value="${fmtW(S.tms[k])}">
-          <div class="xs dim" style="margin-top:4px">${fmtLb(S.tms[k])} lb</div></label>`).join("")}
+        <label class="f"><span>${LIFTS[k].name} TM · ${sys()}</span>
+          <input type="number" inputmode="decimal" step="${isLb()?5:2.5}" data-tm="${k}" value="${fmtU(S.tms[k])}">
+          <div class="xs dim" style="margin-top:4px">${alt(S.tms[k])} ${altUnit()}</div></label>`).join("")}
     </div>
   </div>
 
   <div class="card">
     <div class="card-t">Program</div>
+    <label class="f"><span>Weight system</span>
+      <select id="sysel">
+        <option value="kg"${!isLb()?" selected":""}>Kilograms (kg plates)</option>
+        <option value="lb"${isLb()?" selected":""}>Pounds (lb plates)</option>
+      </select></label>
+    <label class="f"><span>Bar weight</span>
+      <select id="bar">${(isLb()
+        ? [[45,"45 lb — olympic"],[35,"35 lb — women's bar"],[25,"25 lb — training bar"]]
+        : [[20,"20 kg — olympic"],[15,"15 kg — women's / technique"],[10,"10 kg — training bar"]]
+      ).map(([v,l])=>`<option value="${v}"${barWeight()==v?" selected":""}>${l}</option>`).join("")}</select></label>
+    <label class="f"><span>Rounding increment</span>
+      <select id="rnd">${(isLb()
+        ? [[5,"5 lb"],[2.5,"2.5 lb"],[10,"10 lb"]]
+        : [[2.5,"2.5 kg"],[1.25,"1.25 kg"],[5,"5 kg"]]
+      ).map(([v,l])=>`<option value="${v}"${(isLb()?S.settings.roundLb:S.settings.round)==v?" selected":""}>${l}</option>`).join("")}</select></label>
     <label class="f"><span>Race date</span><input type="date" id="rd" value="${S.raceDate||""}"></label>
-    <label class="f"><span>Rest timer (seconds)</span><input type="number" inputmode="numeric" id="rest" value="${S.settings.rest}"></label>
-    <label class="f"><span>Rounding increment (kg)</span>
-      <select id="rnd"><option value="2.5"${S.settings.round==2.5?" selected":""}>2.5 kg (5.5 lb)</option>
-      <option value="1.25"${S.settings.round==1.25?" selected":""}>1.25 kg (2.75 lb)</option>
-      <option value="5"${S.settings.round==5?" selected":""}>5 kg (11 lb)</option></select></label>
-    <label class="f" style="margin-bottom:0"><span>Bar weight (for plate maths)</span>
-      <select id="bar"><option value="20"${S.settings.barKg==20?" selected":""}>20 kg (44 lb) — olympic</option>
-      <option value="15"${S.settings.barKg==15?" selected":""}>15 kg (33 lb) — women's / technique</option>
-      <option value="10"${S.settings.barKg==10?" selected":""}>10 kg (22 lb) — training bar</option></select></label>
+    <label class="f" style="margin-bottom:0"><span>Rest timer (seconds)</span><input type="number" inputmode="numeric" id="rest" value="${S.settings.rest}"></label>
   </div>
 
   <div class="card">
@@ -1458,14 +1531,30 @@ function renderMore(){
   document.querySelectorAll("[data-tm]").forEach(inp=>{
     inp.onchange = ()=>{
       const k = inp.dataset.tm;
-      const v = parseFloat(inp.value)||0;
-      S.tms[k] = v; S.oneRMs[k] = roundTo(v/0.9); save(); toast("TM updated"); render();
+      const raw = parseFloat(inp.value);
+      const kg = isNaN(raw) || raw <= 0 ? 0 : roundU(fromU(raw));
+      S.tms[k] = kg;
+      S.oneRMs[k] = kg > 0 ? roundU(kg/0.9) : 0;
+      save(); toast("TM updated"); render();
     };
   });
   document.getElementById("rd").onchange = e=>{ S.raceDate = e.target.value||null; save(); render(); };
   document.getElementById("rest").onchange = e=>{ S.settings.rest = Math.max(15, parseInt(e.target.value,10)||150); save(); };
-  document.getElementById("rnd").onchange = e=>{ S.settings.round = parseFloat(e.target.value); save(); render(); };
-  document.getElementById("bar").onchange = e=>{ S.settings.barKg = parseInt(e.target.value,10); save(); render(); };
+  document.getElementById("sysel").onchange = e=>{
+    S.settings.system = e.target.value;
+    if(isLb() && !S.settings.barLb) S.settings.barLb = 45;
+    save(); render();
+  };
+  document.getElementById("rnd").onchange = e=>{
+    const v = parseFloat(e.target.value);
+    if(isLb()) S.settings.roundLb = v; else S.settings.round = v;
+    save(); render();
+  };
+  document.getElementById("bar").onchange = e=>{
+    const v = parseFloat(e.target.value);
+    if(isLb()) S.settings.barLb = v; else S.settings.barKg = v;
+    save(); render();
+  };
   document.getElementById("forcecycle").onclick = ()=>{ if(confirm("Raise all training maxes and start the next cycle?")) finishCycle(); };
 
   document.getElementById("export").onclick = ()=>{

@@ -10,7 +10,14 @@ Built for the gym floor: load it once on wifi, add it to your phone's home scree
 
 **Every weight is shown in kg and lb** — set loads, plate combinations, training maxes, warm-ups, race station loads. Weights are entered and stored in kg; the lb value is always displayed beside it.
 
-**Plate loading** — every set shows a barbell diagram and the exact plate combination per side, calculated from your bar weight (20 / 15 / 10 kg). Set the bar in Setup.
+**Plate loading** — every set shows a barbell diagram and the exact plate combination per side. Two plate sets are supported and switchable in Setup:
+
+| System | Plates available | Default bar | Rounding |
+|---|---|---|---|
+| Kilograms | 25 · 20 · 15 · 10 · 5 · 2.5 · 1.25 · 0.5 kg | 20 kg | 2.5 kg |
+| Pounds | 45 · 35 · 25 · 10 · 5 · 2.5 lb | 45 lb | 5 lb |
+
+Pounds is a full-unit mode, not a display conversion: training maxes, set weights, rounding and cycle increments (+10 lb lower body, +5 lb upper) all run in pounds, so every prescribed weight lands on a plate combination you can actually load. Storage stays canonical in kg underneath.
 
 **Race model** — your logged benchmarks feed the race prediction automatically. A standalone station time is scaled by a fatigue multiplier (×1.08 at the front of the race through ×1.19 at the back, where you are five kilometres deep). Type over any split to override it; clear the overrides to fall back to benchmarks.
 
