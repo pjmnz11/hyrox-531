@@ -1,4 +1,4 @@
-const CACHE = "hyrox531-v5";
+const CACHE = "hyrox531-v6";
 const ASSETS = [
   "./",
   "./index.html",
@@ -11,7 +11,12 @@ const ASSETS = [
 self.addEventListener("install", e => {
   e.waitUntil(
     caches.open(CACHE)
-      .then(c => Promise.all(ASSETS.map(a => c.add(a).catch(() => null))))
+      .then(c => Promise.all(ASSETS.map(a =>
+        // cache:"reload" defeats the HTTP cache (GitHub Pages serves HTML with max-age=600)
+        fetch(new Request(a, {cache:"reload"}))
+          .then(r => (r && r.ok) ? c.put(a, r) : null)
+          .catch(() => null)
+      )))
       .then(() => self.skipWaiting())
   );
 });
@@ -38,7 +43,8 @@ self.addEventListener("fetch", e => {
 
   if (isShell) {
     e.respondWith(
-      fetch(req)
+      // no-cache => always revalidate with the origin, so a redeploy lands immediately
+      fetch(new Request(req, {cache:"no-cache"}))
         .then(res => {
           const copy = res.clone();
           caches.open(CACHE).then(c => c.put("./index.html", copy)).catch(() => {});
