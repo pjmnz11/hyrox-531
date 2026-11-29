@@ -119,6 +119,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:rgba(11,13,16,.
 .loadrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .loadrow .lw{font-size:14px;font-weight:800;letter-spacing:-.01em}
 .loadrow .lw em{font-style:normal;font-size:11px;color:var(--dim);font-weight:600;margin-left:2px}
+.loadrow .lw em.lbm{font-size:10.5px;color:var(--dim);margin-left:6px;opacity:.85}
 .loadrow .lc{font-size:10.5px;color:var(--dim);margin-top:2px;font-variant-numeric:tabular-nums}
 .loadrow .lc.warn{color:var(--amber)}
 .loadrow svg{display:block}
@@ -218,7 +219,7 @@ const RACE = [
   {n:"Sled Pull",        d:"50 m",     l:"103 kg"},
   {n:"Burpee Broad Jumps",d:"80 m",    l:"bodyweight"},
   {n:"Row",              d:"1,000 m",  l:"bodyweight"},
-  {n:"Farmers Carry",    d:"200 m",    l:"2 × 24 kg"},
+  {n:"Farmers Carry",    d:"200 m",    l:"2 × 24 kg each"},
   {n:"Sandbag Lunges",   d:"100 m",    l:"20 kg"},
   {n:"Wall Balls",       d:"100 reps", l:"6 kg · 3.0 m"}
 ];
@@ -415,6 +416,15 @@ function todayKey(){ const i = (new Date().getDay()+6)%7; return DAYS[i].key; }
 function dayIndex(k){ return DAYS.findIndex(d=>d.key===k); }
 function roundTo(w, inc){ inc = inc||S.settings.round; if(!w) return 0; return Math.round(w/inc)*inc; }
 function fmtW(w){ return (Math.round(w*10)/10).toString().replace(/\.0$/,""); }
+const KG2LB = 2.20462262;
+function fmtLb(kg){
+  const lb = kg * KG2LB;
+  return String(lb >= 20 ? Math.round(lb) : Math.round(lb*2)/2);
+}
+function dual(kg){ return fmtW(kg) + " kg / " + fmtLb(kg) + " lb"; }
+function dualStr(str){
+  return String(str).replace(/(\d+(?:\.\d+)?)\s*kg\b/gi, (m, v)=> v + " kg (" + fmtLb(parseFloat(v)) + " lb)");
+}
 function phase(){ return S.cycle<=2 ? "base" : (S.cycle<=4 ? "build" : "peak"); }
 function phaseInfo(){ return PHASES.find(p=>p.id===phase()); }
 function blocksFor(day){ return Array.isArray(day.blocks) ? day.blocks : (day.blocks[phase()] || day.blocks.base); }
@@ -504,17 +514,20 @@ function plateInfo(total){
 function plateSVG(total){
   const info = plateInfo(total);
   const sc = 0.104, H = 56, mid = H/2, barH = 5;
+  const collarW = 5.4;
   const segs = [];
-  let x = 8;
+  let x = 7.5;                                  // plates start outboard of the collar
+  const plateSegs = [];
   info.plates.forEach(p=>{
     const hh = p.d*sc;
     const w  = Math.max(4.5, p.t*sc*1.5);
-    segs.push(`<rect x="${x.toFixed(1)}" y="${(mid-hh/2).toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="${Math.min(2.6,w/2.6).toFixed(1)}" fill="${p.c}"/>`);
+    plateSegs.push(`<rect x="${x.toFixed(1)}" y="${(mid-hh/2).toFixed(1)}" width="${w.toFixed(1)}" height="${hh.toFixed(1)}" rx="${Math.min(2.6,w/2.6).toFixed(1)}" fill="${p.c}"/>`);
     x += w + 1.6;
   });
-  const W = x + 16;
-  segs.unshift(`<rect x="0" y="${(mid-barH/2).toFixed(1)}" width="${W.toFixed(1)}" height="${barH}" rx="${barH/2}" fill="#5E6C82"/>`);
-  segs.push(`<rect x="${(x+0.8).toFixed(1)}" y="${mid-9}" width="5.2" height="18" rx="2" fill="#42506A"/>`);
+  const W = x + 22;
+  segs.push(`<rect x="0" y="${(mid-barH/2).toFixed(1)}" width="${W.toFixed(1)}" height="${barH}" rx="${barH/2}" fill="#5E6C82"/>`);
+  segs.push(`<rect x="${(collarW/2).toFixed(1)}" y="${mid-9}" width="${collarW.toFixed(1)}" height="18" rx="2" fill="#42506A"/>`);
+  segs.push(...plateSegs);
   return `<svg viewBox="0 0 ${W.toFixed(0)} ${H}" width="${W.toFixed(0)}" height="${H}" aria-hidden="true">${segs.join("")}</svg>`;
 }
 
@@ -523,8 +536,9 @@ function plateCaption(total){
   if(info.empty) return {text:"empty bar", warn:false};
   if(!info.plates.length) return {text:"change plates only", warn:true};
   const txt = info.plates.map(p=>String(Math.round(p.kg*100)/100)).join(" + ") + " per side";
-  if(info.rem > 0.01) return {text:txt + "  ⚠ " + String(Math.round(info.rem*100)/100) + " kg short", warn:true};
-  return {text:txt, warn:false};
+  const side = fmtW(info.per) + " kg (" + fmtLb(info.per) + " lb)";
+  if(info.rem > 0.01) return {text:txt + " · " + side + "  ⚠ " + String(Math.round(info.rem*100)/100) + " kg short", warn:true};
+  return {text:txt + " · " + side, warn:false};
 }
 
 /* ============================ REST TIMER ============================ */
@@ -608,8 +622,9 @@ function renderSetup(){
     <p class="sm dim" style="margin:0 0 14px">Estimate is fine — an honest 5-rep best is better than a flattering single. You can edit these any time in Setup.</p>
     <div class="grid2">
       ${Object.keys(LIFTS).map(k=>`
-        <label class="f"><span>${LIFTS[k].name} 1RM</span>
+        <label class="f"><span>${LIFTS[k].name} 1RM · kg</span>
           <input type="number" inputmode="decimal" step="2.5" placeholder="0" id="orm-${k}" value="${S.oneRMs[k]||""}">
+          <div class="xs dim" id="lbm-${k}" style="margin-top:4px">${S.oneRMs[k]? fmtLb(S.oneRMs[k])+" lb" : "kg — converts to lb automatically"}</div>
         </label>`).join("")}
     </div>
   </div>
@@ -624,6 +639,15 @@ function renderSetup(){
   <div class="spacer"></div>
   <p class="xs dim" style="text-align:center">Your data stays on this phone. Nothing is uploaded.</p>
   `;
+
+  Object.keys(LIFTS).forEach(k=>{
+    const inp = document.getElementById("orm-"+k);
+    const out = document.getElementById("lbm-"+k);
+    if(inp && out) inp.oninput = ()=>{
+      const v = parseFloat(inp.value)||0;
+      out.textContent = v ? fmtLb(v)+" lb" : "kg — converts to lb automatically";
+    };
+  });
 
   document.getElementById("finish-setup").onclick = ()=>{
     const orm = {};
@@ -689,7 +713,7 @@ function renderToday(){
           <button class="chk mini ${on?'on':''}" data-extra="${k}">${on?'✓':''}</button>
           <div class="txt">
             <div class="nm">${esc(it.n)}</div>
-            <div class="ld mono">${esc(it.s||"")}${it.l?'  ·  '+esc(it.l):''}${it.rest&&it.rest!=="—"?'  ·  rest '+esc(it.rest):''}</div>
+            <div class="ld mono">${esc(it.s||"")}${it.l?'  ·  '+esc(dualStr(it.l)):''}${it.rest&&it.rest!=="—"?'  ·  rest '+esc(it.rest):''}</div>
           </div>
         </div>`;
       }).join("")}
@@ -768,6 +792,7 @@ function mainLiftCard(lift, log){
       <div style="text-align:right">
         <div class="xs dim" style="font-weight:700;letter-spacing:.06em">TRAINING MAX</div>
         <div class="mono" style="font-size:19px;font-weight:800">${fmtW(tm)}<span class="xs dim"> kg</span></div>
+        <div class="xs dim mono">${fmtLb(tm)} lb</div>
       </div>
     </div>
 
@@ -782,7 +807,7 @@ function mainLiftCard(lift, log){
         <div class="n">${i+1}</div>
         <div>
           <div class="w">${fmtW(s.w)}<span>kg</span><span class="x">× ${s.reps}${s.amrap?'+':''}</span></div>
-          <div class="xs dim mono">${s.pct}% of TM${s.amrap?' · max reps':''}</div>
+          <div class="xs dim mono">${fmtLb(s.w)} lb · ${s.pct}% of TM${s.amrap?' · max reps':''}</div>
         </div>
         <button class="chk ${done?'on':''}" data-set="${k}">${done?'✓':''}</button>
       </div>`;
@@ -792,10 +817,10 @@ function mainLiftCard(lift, log){
       <input type="number" inputmode="numeric" placeholder="Reps on last set" id="amrap-reps" value="${ls.reps||""}" style="flex:1">
       <button class="btn-sm" id="log-amrap">Log AMRAP</button>
     </div>
-    <div class="xs dim" style="margin-top:8px" id="e1rm-out">${ls.reps? "Estimated 1RM from that set: <b style='color:var(--txt)'>"+e1rm(sets[sets.length-1].w, ls.reps)+" kg</b>" : "Enter reps on your final set to estimate 1RM."}</div>
+    <div class="xs dim" style="margin-top:8px" id="e1rm-out">${ls.reps? "Estimated 1RM from that set: <b style='color:var(--txt)'>"+dual(e1rm(sets[sets.length-1].w, ls.reps))+"</b>" : "Enter reps on your final set to estimate 1RM."}</div>
 
     <hr>
-    <div class="card-t" style="margin-bottom:2px">Load the bar <span class="dim" style="text-transform:none;letter-spacing:0;font-weight:600">· ${S.settings.barKg||20} kg bar</span></div>
+    <div class="card-t" style="margin-bottom:2px">Load the bar <span class="dim" style="text-transform:none;letter-spacing:0;font-weight:600">· ${S.settings.barKg||20} kg (${fmtLb(S.settings.barKg||20)} lb) bar</span></div>
     ${(()=>{
       const seen = new Set();
       return sets.map((s,i)=>{
@@ -804,7 +829,7 @@ function mainLiftCard(lift, log){
         const cap = plateCaption(s.w);
         return `<div class="loadrow">
           <div>
-            <div class="lw">${fmtW(s.w)}<em>kg</em>${sets.filter(x=>x.w===s.w).length>1 && first ? `<em style="margin-left:6px">sets ${sets.map((x,k)=>x.w===s.w?k+1:0).filter(Boolean).join('+')}</em>`:''}</div>
+            <div class="lw">${fmtW(s.w)}<em>kg</em><em class="lbm">${fmtLb(s.w)} lb</em>${sets.filter(x=>x.w===s.w).length>1 && first ? `<em style="margin-left:6px">sets ${sets.map((x,k)=>x.w===s.w?k+1:0).filter(Boolean).join('+')}</em>`:''}</div>
             <div class="lc ${cap.warn?'warn':''}">${esc(cap.text)}</div>
           </div>
           ${first ? plateSVG(s.w) : `<span class="xs dim">same</span>`}
@@ -816,7 +841,7 @@ function mainLiftCard(lift, log){
     <details>
       <summary class="sm dim" style="cursor:pointer">Warm-up sets (${warmSets(lift).map(s=>s.pct+'%').join(' · ')})</summary>
       <div style="margin-top:8px">
-        ${warmSets(lift).map(s=>`<div class="row sm mono" style="padding:5px 0"><span class="dim">${s.pct}%</span><span>${fmtW(s.w)} kg × ${s.reps}</span></div>`).join("")}
+        ${warmSets(lift).map(s=>`<div class="row sm mono" style="padding:5px 0"><span class="dim">${s.pct}%</span><span>${fmtW(s.w)} kg (${fmtLb(s.w)} lb) × ${s.reps}</span></div>`).join("")}
       </div>
     </details>
   </div>`;
@@ -988,7 +1013,8 @@ function renderProgress(){
       <div class="card" style="margin:0;padding:14px">
         <div class="xs dim" style="font-weight:800;letter-spacing:.08em">${LIFTS[k].short}</div>
         <div class="mono" style="font-size:24px;font-weight:800;letter-spacing:-.03em;margin-top:4px">${fmtW(S.tms[k])}<span class="xs dim"> kg</span></div>
-        <div class="xs dim">TM · 1RM ${fmtW(S.oneRMs[k])}</div>
+        <div class="xs dim mono">${fmtLb(S.tms[k])} lb</div>
+        <div class="xs dim" style="margin-top:3px">1RM ${fmtW(S.oneRMs[k])} kg · ${fmtLb(S.oneRMs[k])} lb</div>
       </div>`).join("")}
   </div>
 
@@ -1024,10 +1050,16 @@ function renderProgress(){
 
   <div class="card">
     <div class="card-t">Training max history</div>
-    ${S.tmHistory.length? S.tmHistory.map(h=>`<div class="row sm mono" style="padding:6px 0;border-bottom:1px solid var(--line)">
-      <span class="dim">Cycle ${h.cycle} → ${h.cycle+1}</span>
-      <span>${fmtW(h.tms.squat)} / ${fmtW(h.tms.bench)} / ${fmtW(h.tms.deadlift)} / ${fmtW(h.tms.press)}</span>
-    </div>`).join("") : `<p class="sm dim" style="margin:0">Nothing yet — TMs move up when you finish a cycle.</p>`}
+    ${S.tmHistory.length? `<table>
+      <tr><th>Cycle</th><th>SQT</th><th>BEN</th><th>DL</th><th>OHP</th></tr>
+      ${S.tmHistory.map(h=>`<tr>
+        <td class="dim xs">C${h.cycle}→${h.cycle+1}</td>
+        <td class="mono">${fmtW(h.tms.squat)}<div class="xs dim">${fmtLb(h.tms.squat)} lb</div></td>
+        <td class="mono">${fmtW(h.tms.bench)}<div class="xs dim">${fmtLb(h.tms.bench)} lb</div></td>
+        <td class="mono">${fmtW(h.tms.deadlift)}<div class="xs dim">${fmtLb(h.tms.deadlift)} lb</div></td>
+        <td class="mono">${fmtW(h.tms.press)}<div class="xs dim">${fmtLb(h.tms.press)} lb</div></td>
+      </tr>`).join("")}</table>
+      <p class="xs dim" style="margin:8px 0 0">Top number kg, bottom lb.</p>` : `<p class="sm dim" style="margin:0">Nothing yet — TMs move up when you finish a cycle.</p>`}
   </div>
   <div class="spacer"></div>`;
 
@@ -1088,7 +1120,7 @@ function chart(pts){
     <path d="${area}" fill="url(#g1)"/>
     <path d="${d}" fill="none" stroke="#FF5A1F" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     ${pts.map((p,i)=>`<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="3.4" fill="#0B0D10" stroke="#FF8C42" stroke-width="2"/>`).join("")}
-    <text x="${x(pts.length-1).toFixed(1)}" y="${(y(pts[pts.length-1].v)-11).toFixed(1)}" fill="#EDF1F6" font-size="11" font-weight="700" text-anchor="end">${Math.round(pts[pts.length-1].v)} kg</text>
+    <text x="${x(pts.length-1).toFixed(1)}" y="${(y(pts[pts.length-1].v)-11).toFixed(1)}" fill="#EDF1F6" font-size="10" font-weight="700" text-anchor="end">${Math.round(pts[pts.length-1].v)} kg · ${fmtLb(pts[pts.length-1].v)} lb</text>
     <text x="${L}" y="${H-6}" fill="#8B97A9" font-size="9.5">${pts[0].date.slice(5)}</text>
     <text x="${W-R}" y="${H-6}" fill="#8B97A9" font-size="9.5" text-anchor="end">${pts[pts.length-1].date.slice(5)}</text>
   </svg>`;
@@ -1259,7 +1291,7 @@ function renderRace(){
     ${RACE.map((r,i)=>`<div class="row sm" style="padding:8px 0;border-bottom:1px solid var(--line)">
       <div><b style="font-variant-numeric:tabular-nums"><span class="dim xs">${i+1}</span> &nbsp;${esc(r.n)}</b>
         <div class="xs dim">${esc(r.d)}</div></div>
-      <div class="mono" style="font-weight:700;color:var(--accent2)">${esc(r.l)}</div>
+      <div class="mono" style="font-weight:700;color:var(--accent2);font-size:12.5px;text-align:right">${esc(dualStr(r.l))}</div>
     </div>`).join("")}
     <p class="xs dim" style="margin:12px 0 0">8 × 1 km run before every station. Wall ball target 3.0 m.</p>
   </div>
@@ -1370,8 +1402,9 @@ function renderMore(){
     <p class="sm dim" style="margin:-4px 0 12px">TMs auto-increase each cycle. Editing a 1RM recalculates it at 90%.</p>
     <div class="grid2">
       ${Object.keys(LIFTS).map(k=>`
-        <label class="f"><span>${LIFTS[k].name} TM</span>
-          <input type="number" inputmode="decimal" step="2.5" data-tm="${k}" value="${fmtW(S.tms[k])}"></label>`).join("")}
+        <label class="f"><span>${LIFTS[k].name} TM · kg</span>
+          <input type="number" inputmode="decimal" step="2.5" data-tm="${k}" value="${fmtW(S.tms[k])}">
+          <div class="xs dim" style="margin-top:4px">${fmtLb(S.tms[k])} lb</div></label>`).join("")}
     </div>
   </div>
 
@@ -1380,13 +1413,13 @@ function renderMore(){
     <label class="f"><span>Race date</span><input type="date" id="rd" value="${S.raceDate||""}"></label>
     <label class="f"><span>Rest timer (seconds)</span><input type="number" inputmode="numeric" id="rest" value="${S.settings.rest}"></label>
     <label class="f"><span>Rounding increment (kg)</span>
-      <select id="rnd"><option value="2.5"${S.settings.round==2.5?" selected":""}>2.5 kg</option>
-      <option value="1.25"${S.settings.round==1.25?" selected":""}>1.25 kg</option>
-      <option value="5"${S.settings.round==5?" selected":""}>5 kg</option></select></label>
+      <select id="rnd"><option value="2.5"${S.settings.round==2.5?" selected":""}>2.5 kg (5.5 lb)</option>
+      <option value="1.25"${S.settings.round==1.25?" selected":""}>1.25 kg (2.75 lb)</option>
+      <option value="5"${S.settings.round==5?" selected":""}>5 kg (11 lb)</option></select></label>
     <label class="f" style="margin-bottom:0"><span>Bar weight (for plate maths)</span>
-      <select id="bar"><option value="20"${S.settings.barKg==20?" selected":""}>20 kg — olympic</option>
-      <option value="15"${S.settings.barKg==15?" selected":""}>15 kg — women's / technique</option>
-      <option value="10"${S.settings.barKg==10?" selected":""}>10 kg — training bar</option></select></label>
+      <select id="bar"><option value="20"${S.settings.barKg==20?" selected":""}>20 kg (44 lb) — olympic</option>
+      <option value="15"${S.settings.barKg==15?" selected":""}>15 kg (33 lb) — women's / technique</option>
+      <option value="10"${S.settings.barKg==10?" selected":""}>10 kg (22 lb) — training bar</option></select></label>
   </div>
 
   <div class="card">
