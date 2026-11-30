@@ -212,6 +212,12 @@ const WAVES = {
 };
 const WARM = [[.40,5],[.50,5],[.60,3]];
 
+// Two-step on-ramp for the first ~10 days: no AMRAP, nothing near failure.
+const RAMP_WAVES = {
+  1:{sets:[[.50,5],[.60,5],[.70,5]], amrap:false, label:"ON-RAMP · 50 / 60 / 70%"},
+  2:{sets:[[.60,5],[.70,5],[.80,5]], amrap:false, label:"ON-RAMP · 60 / 70 / 80%"}
+};
+
 // HYROX Men's Open official loads
 const RACE = [
   {n:"SkiErg",           d:"1,000 m",  l:"bodyweight"},
@@ -234,7 +240,8 @@ const BENCHMARKS = [
 const DAYS = [
   { key:"mon", d:"Mon", title:"Squat + Sled Push", tag:"LOWER STRENGTH", lift:"squat", est:75,
     sub:"Heavy legs first, then race-load sled work",
-    blocks:[
+    blocks:{
+      base:[
       { t:"Sled Push", note:"Race load is 152 kg over 50 m in four 12.5 m lengths. Build the weight, never the drama — if a rep stalls, drop 10 kg next week.",
         items:[
           {n:"Sled Push 25 m", s:"5 sets", l:"build to 152 kg", rest:"90s"},
@@ -245,7 +252,30 @@ const DAYS = [
           {n:"Hanging Knee Raise", s:"3 × 10", l:"BW", rest:"60s"},
           {n:"Calf Raise", s:"3 × 15", l:"loaded", rest:"45s"}
         ]}
-    ]},
+      ],
+      ramp1:[
+        { t:"Sled Push — learn the walk", note:"60 kg is about 40% of race load. Short, light, and unhurried: you are finding stance and foot placement, not chasing a time.",
+          items:[
+            {n:"Sled Push 25 m", s:"4 sets", l:"60 kg", rest:"2 min"},
+            {n:"Push-up plank hold", s:"2 × 30s", l:"BW"}
+          ]},
+        { t:"Assistance", items:[
+            {n:"DB Split Squat", s:"2 × 8 / leg", l:"bodyweight", rest:"75s"},
+            {n:"Hanging Knee Raise", s:"2 × 10", l:"BW", rest:"60s"}
+          ]}
+      ],
+      ramp2:[
+        { t:"Sled Push", note:"Roughly two-thirds of race load. Controlled the whole way — if the sled stops, you went too heavy.",
+          items:[
+            {n:"Sled Push 25 m", s:"5 sets", l:"100 kg", rest:"2 min"},
+            {n:"Push-up plank hold", s:"2 × 45s", l:"BW"}
+          ]},
+        { t:"Assistance", items:[
+            {n:"DB Split Squat", s:"3 × 8 / leg", l:"2 × 10 kg", rest:"75s"},
+            {n:"Hanging Knee Raise", s:"3 × 10", l:"BW", rest:"60s"}
+          ]}
+      ]
+    }},
 
   { key:"tue", d:"Tue", title:"Engine", tag:"AEROBIC + ERG", est:50,
     sub:"Erg intervals, then easy running — no hero pace",
@@ -280,12 +310,33 @@ const DAYS = [
         { t:"Run Pacing", items:[
             {n:"Run", s:"8 × 1 km", l:"goal race pace", rest:"75s"}
           ]}
+      ],
+      ramp1:[
+        { t:"Erg — short and easy", note:"Half the rounds at a pace you could hold all day. This is about remembering how to sit on the machine, not fitness.",
+          items:[
+            {n:"SkiErg 500 m", s:"3 rounds", l:"easy, conversational", rest:"2 min"},
+            {n:"Row 500 m", s:"3 rounds", l:"easy, conversational", rest:"2 min"}
+          ]},
+        { t:"Aerobic Finish", items:[
+            {n:"Easy run", s:"15 min", l:"Zone 2 · nasal breathing", rest:"—"}
+          ]}
+      ],
+      ramp2:[
+        { t:"Erg Ladder", note:"Three-quarter volume, still no hero pace. Every round should feel repeatable.",
+          items:[
+            {n:"SkiErg 500 m", s:"4 rounds", l:"2:15–2:25 /500", rest:"2 min"},
+            {n:"Row 500 m", s:"4 rounds", l:"2:05–2:15 /500", rest:"2 min"}
+          ]},
+        { t:"Aerobic Finish", items:[
+            {n:"Easy run", s:"20 min", l:"Zone 2 · nasal breathing", rest:"—"}
+          ]}
       ]
     }},
 
   { key:"wed", d:"Wed", title:"Bench + Upper", tag:"UPPER STRENGTH", lift:"bench", est:65,
     sub:"Push strength plus the pulling that keeps shoulders healthy",
-    blocks:[
+    blocks:{
+      base:[
       { t:"Assistance", items:[
           {n:"DB Overhead Press", s:"3 × 10", l:"RPE 7", rest:"75s"},
           {n:"Chest-Supported Row", s:"4 × 10", l:"RPE 7", rest:"75s"},
@@ -296,11 +347,33 @@ const DAYS = [
         items:[
           {n:"Bike / row", s:"20 min", l:"easy", rest:"—"}
         ]}
-    ]},
+      ],
+      ramp1:[
+        { t:"Assistance — volume half", note:"Two sets, nothing near failure. Tendons and shoulders need a fortnight before they want real work.",
+          items:[
+            {n:"DB Overhead Press", s:"2 × 10", l:"RPE 6", rest:"75s"},
+            {n:"Chest-Supported Row", s:"2 × 10", l:"RPE 6", rest:"75s"},
+            {n:"Face Pull", s:"2 × 15", l:"light", rest:"45s"}
+          ]}
+      ],
+      ramp2:[
+        { t:"Assistance", items:[
+            {n:"DB Overhead Press", s:"3 × 10", l:"RPE 7", rest:"75s"},
+            {n:"Chest-Supported Row", s:"3 × 10", l:"RPE 7", rest:"75s"},
+            {n:"Chin-up", s:"2 × max", l:"BW or assisted", rest:"90s"},
+            {n:"Face Pull", s:"2 × 15", l:"light", rest:"45s"}
+          ]},
+        { t:"Optional Aerobic", note:"Only if legs feel fresh. Skip it without guilt.",
+          items:[
+            {n:"Bike / row", s:"15 min", l:"easy", rest:"—"}
+          ]}
+      ]
+    }},
 
   { key:"thu", d:"Thu", title:"Deadlift + Carry", tag:"POSTERIOR + GRIP", lift:"deadlift", est:70,
     sub:"Hinge strength, then the two stations that punish weak grips",
-    blocks:[
+    blocks:{
+      base:[
       { t:"Carry & Pull", note:"Farmers carry is 200 m at 2 × 24 kg — the killer is grip, not legs. Sled pull: rope over the shoulder, walk backwards.",
         items:[
           {n:"Farmers Carry 40 m", s:"4 rounds", l:"2 × 24 kg → 2 × 32 kg", rest:"90s"},
@@ -310,11 +383,34 @@ const DAYS = [
           {n:"Back Extension", s:"3 × 12", l:"BW+", rest:"60s"},
           {n:"Dead Hang", s:"3 × 30s", l:"BW", rest:"60s"}
         ]}
-    ]},
+      ],
+      ramp1:[
+        { t:"Carry & Pull — light", note:"Grip and posture, not pain tolerance. Two-thirds of race load on the carry, half on the pull.",
+          items:[
+            {n:"Farmers Carry 40 m", s:"3 rounds", l:"2 × 16 kg", rest:"90s"},
+            {n:"Sled Pull 25 m", s:"3 rounds", l:"50 kg", rest:"90s"}
+          ]},
+        { t:"Assistance", items:[
+            {n:"Back Extension", s:"2 × 12", l:"BW", rest:"60s"}
+          ]}
+      ],
+      ramp2:[
+        { t:"Carry & Pull", note:"Building toward race load. Stop a round early if the grip is going — that is the signal, not a failure.",
+          items:[
+            {n:"Farmers Carry 40 m", s:"4 rounds", l:"2 × 20 kg", rest:"90s"},
+            {n:"Sled Pull 25 m", s:"4 rounds", l:"75 kg", rest:"90s"}
+          ]},
+        { t:"Assistance", items:[
+            {n:"Back Extension", s:"3 × 12", l:"BW+", rest:"60s"},
+            {n:"Dead Hang", s:"2 × 20s", l:"BW", rest:"60s"}
+          ]}
+      ]
+    }},
 
   { key:"fri", d:"Fri", title:"Press + Wall Balls", tag:"MIXED MODAL", lift:"press", est:60,
     sub:"Vertical pressing, then the station that decides your last kilometre",
-    blocks:[
+    blocks:{
+      base:[
       { t:"Wall Balls", note:"100 reps at 6 kg to a 3 m target. Target: unbroken 30s by Build phase, full set sub-4:30 by race day.",
         items:[
           {n:"Wall Balls 20", s:"5 rounds", l:"6 kg / 3 m", rest:"60s"},
@@ -324,7 +420,30 @@ const DAYS = [
       { t:"Core", items:[
           {n:"Plank", s:"3 × 60s", l:"BW", rest:"45s"}
         ]}
-    ]},
+      ],
+      ramp1:[
+        { t:"Wall Balls — technique", note:"Lighter ball, half the volume. All that matters here is the 3 m target and getting the ball back to your face every rep.",
+          items:[
+            {n:"Wall Balls 10", s:"5 rounds", l:"4 kg · 3 m", rest:"60s"},
+            {n:"Sandbag Lunges 15 m", s:"3 rounds", l:"10 kg", rest:"60s"},
+            {n:"Burpee Broad Jumps 15 m", s:"2 rounds", l:"BW", rest:"75s"}
+          ]},
+        { t:"Core", items:[
+            {n:"Plank", s:"2 × 45s", l:"BW", rest:"45s"}
+          ]}
+      ],
+      ramp2:[
+        { t:"Wall Balls", note:"Six of the ten minutes you will actually care about. Build to unbroken sets, not to a fast time.",
+          items:[
+            {n:"Wall Balls 15", s:"5 rounds", l:"5 kg · 3 m", rest:"60s"},
+            {n:"Sandbag Lunges 20 m", s:"4 rounds", l:"15 kg", rest:"60s"},
+            {n:"Burpee Broad Jumps 20 m", s:"3 rounds", l:"BW", rest:"75s"}
+          ]},
+        { t:"Core", items:[
+            {n:"Plank", s:"3 × 60s", l:"BW", rest:"45s"}
+          ]}
+      ]
+    }},
 
   { key:"sat", d:"Sat", title:"Long Session", tag:"SPECIFIC ENDURANCE", est:90,
     sub:"The session that actually moves your race time",
@@ -358,6 +477,20 @@ const DAYS = [
             {n:"1 km run + Sandbag Lunges 100 m", s:"R7", l:"20 kg"},
             {n:"1 km run + Wall Balls 100", s:"R8", l:"6 kg / 3 m"}
           ]}
+      ],
+      ramp1:[
+        { t:"Long Aerobic — half", note:"Pure Zone 2, conversational the whole way. No station work beyond one easy round to knock the rust off.",
+          items:[
+            {n:"Easy run", s:"30 min", l:"Zone 2", rest:"—"},
+            {n:"Station taste", s:"1 round", l:"500 m ski + 10 wall balls", rest:"as needed"}
+          ]}
+      ],
+      ramp2:[
+        { t:"Long Aerobic", note:"Building the Saturday habit before the Saturday work. Still conversational.",
+          items:[
+            {n:"Easy run", s:"40 min", l:"Zone 2", rest:"—"},
+            {n:"Station touch", s:"2 rounds", l:"500 m ski + 15 wall balls + 20 m lunges", rest:"as needed"}
+          ]}
       ]
     }},
 
@@ -384,7 +517,7 @@ function blank(){
     raceDate:null, targetTime:null,
     oneRMs:{squat:0,bench:0,deadlift:0,press:0},
     tms:{squat:0,bench:0,deadlift:0,press:0},
-    cycle:1, week:1, cycleStart:null,
+    cycle:1, week:1, cycleStart:null, ramp:1,
     logs:{}, tmHistory:[], benchmarks:[],
     settings:{round:2.5, rest:150, barKg:20, system:"kg", barLb:45, roundLb:5},
     view:"today", selDay:null, chartLift:"squat"
@@ -399,6 +532,11 @@ function load(){
       S.settings = Object.assign(blank().settings, p.settings||{});
       S.tms = Object.assign(blank().tms, p.tms||{});
       S.oneRMs = Object.assign(blank().oneRMs, p.oneRMs||{});
+      if(p.ramp === undefined){
+        // anyone already logging is past the on-ramp; a fresh install starts on it
+        S.ramp = Object.keys(p.logs||{}).length ? 0 : 1;
+        try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+      }
       if(S.racePlan && S.racePlan.stations){
         S.racePlan.manual = S.racePlan.manual || {};
         S.racePlan.stations.forEach((v,i)=>{ if(v) S.racePlan.manual[i] = v; });
@@ -454,9 +592,18 @@ function roundU(kg){
 function barWeight(){ return isLb() ? (S.settings.barLb || 45) : (S.settings.barKg || 20); }
 function phase(){ return S.cycle<=2 ? "base" : (S.cycle<=4 ? "build" : "peak"); }
 function phaseInfo(){ return PHASES.find(p=>p.id===phase()); }
-function blocksFor(day){ return Array.isArray(day.blocks) ? day.blocks : (day.blocks[phase()] || day.blocks.base); }
+function blocksFor(day){
+  if(S.ramp > 0 && !Array.isArray(day.blocks)){
+    const r = S.ramp === 1 ? day.blocks.ramp1 : day.blocks.ramp2;
+    if(r) return r;
+  }
+  return Array.isArray(day.blocks) ? day.blocks : (day.blocks[phase()] || day.blocks.base);
+}
 function weekOfCycleLabel(w){ return w===4 ? "Deload" : ["Week 1 · 5s","Week 2 · 3s","Week 3 · 5/3/1"][w-1]; }
-function isDeload(){ return S.week===4; }
+function isDeload(){ return S.week===4 && !S.ramp; }
+
+function waveFor(){ return S.ramp > 0 ? RAMP_WAVES[S.ramp] : WAVES[S.week]; }
+function weekLabel(){ return S.ramp > 0 ? "On-ramp " + S.ramp + " of 2" : weekOfCycleLabel(S.week); }
 
 function daysToRace(){
   if(!S.raceDate) return null;
@@ -465,7 +612,7 @@ function daysToRace(){
 }
 function mainSets(lift){
   const tm = S.tms[lift] || 0;
-  const w = WAVES[S.week];
+  const w = waveFor();
   const last = w.sets[w.sets.length-1][0];
   return w.sets.map(([p,r])=>({
     pct: Math.round(p*100),
@@ -735,11 +882,12 @@ function renderToday(){
   let html = `
   <div class="top">
     <div class="brand"><span class="dot"></span>HYROX 531</div>
-    <div class="pill ${isDeload()?'':'on'}">C${S.cycle} · W${S.week}${isDeload()?' · DELOAD':''}</div>
+    <div class="pill ${isDeload()||S.ramp?'':'on'}">${S.ramp ? 'ON-RAMP '+S.ramp+'/2' : 'C'+S.cycle+' · W'+S.week+(isDeload()?' · DELOAD':'')}</div>
   </div>
   ${dayStrip(selKey)}
   `;
 
+  if(S.ramp) html += `<div class="banner">On-ramp ${S.ramp} of 2 — ${S.ramp===1?'half the volume and roughly half the load':'three-quarter volume and load'}. No AMRAP sets: finish every set with 3–4 reps left.</div>`;
   if(isDeload()) html += `<div class="banner">Deload week — main lifts at 40/50/60%, conditioning cut to ~50%. Recovery is the adaptation.</div>`;
 
   const raceD = daysToRace();
@@ -751,8 +899,8 @@ function renderToday(){
     <h1>${esc(day.title)}</h1>
     <div class="sub">${esc(day.sub)}</div>
     <div class="meta">
-      <div>Phase<b>${ph.name}</b></div>
-      <div>Focus<b>${day.rest?'Off':'~'+day.est+' min'}</b></div>
+      <div>${S.ramp?'Stage':'Phase'}<b>${S.ramp? 'Step '+S.ramp+'/2' : ph.name}</b></div>
+      <div>Focus<b>${day.rest?'Off':'~'+(S.ramp? Math.round(day.est*(S.ramp===1?0.6:0.8)) : day.est)+' min'}</b></div>
       <div>Sets<b>${countSets(day)===null?'—':countSets(day)}</b></div>
     </div>
   </div>`;
@@ -793,7 +941,7 @@ function renderToday(){
     ${log.done ? "✓ Session Complete — tap to reopen" : "Finish Session"}
   </button>
   <div class="spacer"></div>
-  <p class="xs dim" style="text-align:center">C${S.cycle} · ${weekOfCycleLabel(S.week)} · ${phaseInfo().name} phase</p>
+  <p class="xs dim" style="text-align:center">${S.ramp ? 'On-ramp '+S.ramp+' of 2 · building to Cycle 1' : 'C'+S.cycle+' · '+weekOfCycleLabel(S.week)+' · '+phaseInfo().name+' phase'}</p>
   <div class="spacer"></div>`;
 
   document.getElementById("app").innerHTML = html;
@@ -843,7 +991,7 @@ function mainLiftCard(lift, log){
     </div>`;
   }
   const sets = mainSets(lift);
-  const wave = WAVES[S.week];
+  const wave = waveFor();
   const ls = log.main || {};
 
   return `<div class="card">
@@ -876,11 +1024,13 @@ function mainLiftCard(lift, log){
       </div>`;
     }).join("")}
 
+    ${sets.some(x=>x.amrap) ? `
     <div class="row" style="margin-top:12px;gap:8px">
       <input type="number" inputmode="numeric" placeholder="Reps on last set" id="amrap-reps" value="${ls.reps||""}" style="flex:1">
       <button class="btn-sm" id="log-amrap">Log AMRAP</button>
     </div>
-    <div class="xs dim" style="margin-top:8px" id="e1rm-out">${ls.reps? "Estimated 1RM from that set: <b style='color:var(--txt)'>"+dual(e1rm(sets[sets.length-1].w, ls.reps))+"</b>" : "Enter reps on your final set to estimate 1RM."}</div>
+    <div class="xs dim" style="margin-top:8px" id="e1rm-out">${ls.reps? "Estimated 1RM from that set: <b style='color:var(--txt)'>"+dual(e1rm(sets[sets.length-1].w, ls.reps))+"</b>" : "Enter reps on your final set to estimate 1RM."}</div>` : `
+    <div class="xs dim" style="margin-top:12px">No AMRAP this week — stop each set with reps in reserve. Progress comes from completing the blocks, not from a rep record.</div>`}
 
     <hr>
     <div class="card-t" style="margin-bottom:2px">Load the bar <span class="dim" style="text-transform:none;letter-spacing:0;font-weight:600">· ${fmtNum(barWeight())} ${sys()} bar</span></div>
@@ -974,33 +1124,48 @@ function renderWeek(){
 
   let html = `
   <div class="top">
-    <div class="brand"><span class="dot"></span>Week ${S.week}</div>
-    <div class="pill">${ph.name}</div>
+    <div class="brand"><span class="dot"></span>${S.ramp ? 'On-ramp '+S.ramp+'/2' : 'Week '+S.week}</div>
+    <div class="pill">${S.ramp ? 'BUILD-UP' : ph.name}</div>
   </div>
 
   <div class="card">
     <div class="row" style="margin-bottom:10px">
       <div>
-        <div class="card-t" style="margin-bottom:2px">Cycle ${S.cycle}</div>
-        <div style="font-size:16px;font-weight:700">${weekOfCycleLabel(S.week)}</div>
+        <div class="card-t" style="margin-bottom:2px">${S.ramp ? 'On-ramp' : 'Cycle '+S.cycle}</div>
+        <div style="font-size:16px;font-weight:700">${weekLabel()}</div>
       </div>
       <div class="mono" style="font-size:23px;font-weight:800">${done}<span class="dim" style="font-size:15px">/${total}</span></div>
     </div>
     <div class="bar"><i style="width:${pct(done,total)}%"></i></div>
+    ${S.ramp? `<p class="xs" style="color:var(--amber);margin:10px 0 0">${S.ramp===1?'50/60/70% main lifts, half the conditioning volume and distance.':'60/70/80% main lifts, three-quarter conditioning.'} No AMRAP.</p>`:""}
     ${isDeload()? `<p class="xs" style="color:var(--amber);margin:10px 0 0">Deload week: 40/50/60% main lifts, half the conditioning volume.</p>`:""}
   </div>`;
 
-  // 4 week progress
-  html += `<div class="card">
-    <div class="card-t">This cycle</div>
-    <div class="grid2">
-      ${[1,2,3,4].map(w=>`
-        <button class="btn-sm ${S.week===w?'':'dark'}" style="${S.week===w?'background:var(--accent);border-color:var(--accent);color:#fff':''}" data-week="${w}">
-          <div style="font-size:10px;letter-spacing:.08em;opacity:.75;font-weight:800">WEEK ${w}</div>
-          <div style="font-size:12.5px;margin-top:2px">${w===4?"Deload":WAVES[w].label}</div>
-        </button>`).join("")}
-    </div>
-  </div>`;
+  // week selector — the on-ramp has two steps, a cycle has four weeks
+  if(S.ramp){
+    html += `<div class="card">
+      <div class="card-t">On-ramp</div>
+      <p class="sm dim" style="margin:-4px 0 12px">Half the load and roughly half the distance for the first ten days, so you arrive at Cycle 1 fresh instead of wrecked. Nothing here is a test.</p>
+      <div class="grid2">
+        ${[1,2].map(r=>`
+          <button class="btn-sm" style="${S.ramp===r?'background:var(--accent);border-color:var(--accent);color:#fff':''}" data-ramp="${r}">
+            <div style="font-size:10px;letter-spacing:.08em;opacity:.75;font-weight:800">STEP ${r}</div>
+            <div style="font-size:12.5px;margin-top:2px">${r===1?'Learn · 50%':'Bridge · 70%'}</div>
+          </button>`).join("")}
+      </div>
+    </div>`;
+  } else {
+    html += `<div class="card">
+      <div class="card-t">This cycle</div>
+      <div class="grid2">
+        ${[1,2,3,4].map(w=>`
+          <button class="btn-sm ${S.week===w?'':'dark'}" style="${S.week===w?'background:var(--accent);border-color:var(--accent);color:#fff':''}" data-week="${w}">
+            <div style="font-size:10px;letter-spacing:.08em;opacity:.75;font-weight:800">WEEK ${w}</div>
+            <div style="font-size:12.5px;margin-top:2px">${w===4?"Deload":WAVES[w].label}</div>
+          </button>`).join("")}
+      </div>
+    </div>`;
+  }
 
   // day list
   html += `<div class="card"><div class="card-t">Sessions</div>`;
@@ -1011,7 +1176,7 @@ function renderWeek(){
       <div class="chk mini ${isDone?'on':''}" style="pointer-events:none">${isDone?'✓':''}</div>
       <div class="txt">
         <div class="nm">${esc(d.title)}</div>
-        <div class="ld">${esc(d.d)} · ${esc(d.tag)}${d.rest?'':' · ~'+d.est+' min'}</div>
+        <div class="ld">${esc(d.d)} · ${esc(d.tag)}${d.rest?'':' · ~'+(S.ramp? Math.round(d.est*(S.ramp===1?0.6:0.8)) : d.est)+' min'}</div>
       </div>
       <div class="dim" style="font-size:18px">›</div>
     </div>`;
@@ -1022,8 +1187,9 @@ function renderWeek(){
   html += `<div class="card flat">
     <div class="card-t">Progress the plan</div>
     <p class="sm dim" style="margin:0 0 12px">Finished this week? Move on when the training is done, not on a calendar.</p>
-    <button class="btn ghost" id="nextweek">${S.week<4? 'Advance to Week '+(S.week+1) : 'Finish Cycle '+S.cycle+' →'}</button>
-    ${S.week>1? `<div class="spacer"></div><button class="btn dark" id="prevweek">← Back to Week ${S.week-1}</button>`:""}
+    <button class="btn ghost" id="nextweek">${S.ramp ? (S.ramp===1 ? 'On-ramp 2 of 2 →' : 'Start Cycle 1 — full loads') : (S.week<4? 'Advance to Week '+(S.week+1) : 'Finish Cycle '+S.cycle+' →')}</button>
+    ${S.ramp && S.ramp>1 ? `<div class="spacer"></div><button class="btn dark" id="prevramp">← Back to On-ramp 1</button>`:""}
+    ${!S.ramp && S.week>1? `<div class="spacer"></div><button class="btn dark" id="prevweek">← Back to Week ${S.week-1}</button>`:""}
   </div>`;
 
   html += `<div class="card flat">
@@ -1040,9 +1206,16 @@ function renderWeek(){
   document.querySelectorAll("[data-open]").forEach(b=>{ b.onclick = ()=>{ S.selDay=b.dataset.open; S.view="today"; save(); render(); }; });
   document.querySelectorAll("[data-week]").forEach(b=>{ b.onclick = ()=>{ S.week=parseInt(b.dataset.week,10); save(); render(); }; });
   document.getElementById("nextweek").onclick = ()=>{
+    if(S.ramp === 1){ S.ramp = 2; save(); toast("On-ramp 2 of 2"); render(); return; }
+    if(S.ramp === 2){ S.ramp = 0; S.cycle = 1; S.week = 1; S.cycleStart = iso(); save(); toast("Cycle 1 — full loads"); render(); return; }
     if(S.week<4){ S.week++; save(); toast("Week "+S.week); render(); }
     else finishCycle();
   };
+  document.querySelectorAll("[data-ramp]").forEach(b=>{
+    b.onclick = ()=>{ S.ramp = parseInt(b.dataset.ramp,10); save(); render(); };
+  });
+  const pr = document.getElementById("prevramp");
+  if(pr) pr.onclick = ()=>{ S.ramp = 1; save(); render(); };
   const pv = document.getElementById("prevweek");
   if(pv) pv.onclick = ()=>{ S.week--; save(); render(); };
 }
@@ -1497,11 +1670,13 @@ function renderMore(){
 
   <div class="card">
     <div class="card-t">Cycle state</div>
-    <div class="row sm" style="padding:5px 0"><span class="dim">Cycle</span><b class="mono">${S.cycle}</b></div>
-    <div class="row sm" style="padding:5px 0"><span class="dim">Week</span><b class="mono">${S.week} — ${weekOfCycleLabel(S.week)}</b></div>
+    <div class="row sm" style="padding:5px 0"><span class="dim">Stage</span><b class="mono">${S.ramp ? 'On-ramp '+S.ramp+' of 2' : 'Cycle '+S.cycle}</b></div>
+    <div class="row sm" style="padding:5px 0"><span class="dim">Week</span><b class="mono">${S.ramp ? 'building up' : S.week+' — '+weekOfCycleLabel(S.week)}</b></div>
     <div class="row sm" style="padding:5px 0"><span class="dim">Phase</span><b class="mono">${phaseInfo().name}</b></div>
     <div class="row sm" style="padding:5px 0"><span class="dim">Sessions logged</span><b class="mono">${Object.keys(S.logs).length}</b></div>
     <div class="spacer"></div>
+    ${S.ramp ? `<button class="btn ghost" id="skipramp">Skip the on-ramp → Cycle 1</button><div class="spacer"></div>` : ""}
+    ${S.ramp ? "" : `<button class="btn ghost" id="restartramp">Restart with a 2-week on-ramp</button><div class="spacer"></div>`}
     <button class="btn ghost" id="forcecycle">Finish cycle &amp; raise TMs</button>
   </div>
 
@@ -1556,6 +1731,16 @@ function renderMore(){
     save(); render();
   };
   document.getElementById("forcecycle").onclick = ()=>{ if(confirm("Raise all training maxes and start the next cycle?")) finishCycle(); };
+  const skipR = document.getElementById("skipramp");
+  if(skipR) skipR.onclick = ()=>{
+    if(!confirm("Jump straight into Cycle 1 at full loads?")) return;
+    S.ramp = 0; S.cycle = 1; S.week = 1; save(); toast("Cycle 1"); render();
+  };
+  const restartR = document.getElementById("restartramp");
+  if(restartR) restartR.onclick = ()=>{
+    if(!confirm("Go back to the 2-step on-ramp? Training maxes stay where they are.")) return;
+    S.ramp = 1; save(); toast("On-ramp 1 of 2"); render();
+  };
 
   document.getElementById("export").onclick = ()=>{
     const blob = new Blob([JSON.stringify(S,null,2)],{type:"application/json"});

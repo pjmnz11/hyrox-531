@@ -1,4 +1,4 @@
-const CACHE = "hyrox531-v7";
+const CACHE = "hyrox531-v8";
 const ASSETS = [
   "./",
   "./index.html",
